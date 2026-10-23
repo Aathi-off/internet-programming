@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CSS Transition</title>
+    <style>
+        div {
+            width: 100px;
+            height: 100px;
+            background-color: red;
+            margin: 20px;
+            color: white;
+            text-align: center;
+            line-height: 100px;
+            /* Transition time */
+            transition: 1s;
+        }
+
+        /* 1. Rotate */
+        .box1:hover {
+            transform: rotate(45deg);
+        }
+
+        /* 2. Scale */
+        .box2:hover {
+            transform: scale(1.5);
+        }
+
+        /* 3. Skew */
+        .box3:hover {
+            transform: skew(20deg);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>CSS Transitions</h1>
+
+    <div class="box1">Rotate</div>
+    <div class="box2">Scale</div>
+    <div class="box3">Skew</div>
+
+</body>
+</html>

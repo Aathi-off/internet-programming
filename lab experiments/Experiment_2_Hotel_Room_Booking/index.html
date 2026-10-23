@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 2 - Grand Horizon Hotel Room Booking System</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Demo Bar -->
+  <div class="demo-bar">
+    <div class="container demo-flex">
+      <span>💡 <strong>Quick Demo Credentials:</strong> User: <code>guest@hotel.com / guest123</code> | Admin: <code>admin@hotel.com / admin123</code></span>
+      <div class="demo-actions">
+        <button class="chip" onclick="quickLogin('guest')">Login as Guest</button>
+        <button class="chip" onclick="quickLogin('admin')">Login as Hotel Admin</button>
+        <button class="chip chip-danger" onclick="resetToSampleData()">Reset Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Navigation -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <div class="brand">
+        <span class="brand-logo">🏨</span>
+        <div class="brand-text">
+          <h1>Grand Horizon Luxury Suites</h1>
+          <p>Internet Programming Lab &bull; Experiment 2</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="home">Home & Search</button>
+        <button class="nav-btn" data-tab="rooms">Room Types</button>
+        <button class="nav-btn" data-tab="about">About Us</button>
+        <button class="nav-btn" data-tab="faq">Customer Q&A</button>
+        <button class="nav-btn" data-tab="guide">Travel & Shipping</button>
+        <button class="nav-btn" data-tab="contact">Contact</button>
+        <button class="nav-btn user-only hidden" data-tab="my-bookings">My Bookings</button>
+        <button class="nav-btn user-only hidden" data-tab="profile">My Profile</button>
+        <button class="nav-btn admin-only hidden" data-tab="admin-panel">Admin Panel</button>
+      </nav>
+
+      <div class="auth-box">
+        <div id="logged-out-actions">
+          <button class="btn btn-outline" id="btn-open-login">Sign In</button>
+          <button class="btn btn-primary" id="btn-open-register">Register</button>
+        </div>
+        <div id="logged-in-user" class="user-badge hidden">
+          <span class="user-icon" id="user-avatar-char">G</span>
+          <div class="user-info">
+            <span class="name" id="user-display-name">Guest User</span>
+            <span class="role" id="user-display-role">Guest</span>
+          </div>
+          <button class="btn btn-sm btn-logout" id="btn-logout" title="Sign Out">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-body">
+    <!-- Toast message -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: HOME & SEARCH -->
+    <section id="tab-home" class="view active">
+      <div class="hero-banner">
+        <div class="hero-content">
+          <span class="tag">5-Star World Class Hospitality</span>
+          <h2>Experience Unmatched Luxury & Serenity</h2>
+          <p>Book premium suites across premier destinations with best price guarantee and flexible booking management.</p>
+        </div>
+
+        <!-- Search & Availability Widget -->
+        <div class="search-widget">
+          <form id="search-availability-form">
+            <div class="search-grid">
+              <div class="form-group">
+                <label for="search-destination">📍 Destination / City</label>
+                <select id="search-destination" required>
+                  <option value="Chennai">Chennai, Tamil Nadu</option>
+                  <option value="Goa">Goa (Beachfront Resort)</option>
+                  <option value="Mumbai">Mumbai (Marine Drive)</option>
+                  <option value="Bangalore">Bangalore (Tech Hub)</option>
+                  <option value="Ooty">Ooty (Hill Station Retreat)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="search-checkin">📅 Check-In Date</label>
+                <input type="date" id="search-checkin" required>
+              </div>
+              <div class="form-group">
+                <label for="search-checkout">📅 Check-Out Date</label>
+                <input type="date" id="search-checkout" required>
+              </div>
+              <div class="form-group">
+                <label for="search-guests">👥 Guests</label>
+                <select id="search-guests">
+                  <option value="1">1 Adult</option>
+                  <option value="2" selected>2 Adults</option>
+                  <option value="3">3 Adults (Extra Bed)</option>
+                  <option value="4">4 Guests (Family)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-accent btn-search">🔍 Check Room Availability & Rates</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Live Available Rooms Section -->
+      <div class="section-title">
+        <div>
+          <h3 id="available-rooms-title">Featured Suites & Room Availability</h3>
+          <p class="subtitle" id="search-summary-text">Showing all room categories. Select dates above to check exact night availability.</p>
+        </div>
+      </div>
+
+      <div class="rooms-grid" id="rooms-list-container">
+        <!-- Dynamically rendered room cards -->
+      </div>
+
+      <!-- Guest Reviews Section -->
+      <div class="reviews-section mt-5">
+        <div class="section-title">
+          <div>
+            <h3>Guest Testimonials & Verified Reviews</h3>
+            <p class="subtitle">Real experiences from travelers who stayed at Grand Horizon.</p>
+          </div>
+          <button class="btn btn-outline" id="btn-leave-review">⭐ Write a Review</button>
+        </div>
+        <div class="reviews-grid" id="reviews-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ROOM TYPES INTRODUCTION -->
+    <section id="tab-rooms" class="view">
+      <div class="page-header">
+        <h2>Four Signature Room Types</h2>
+        <p>Explore our carefully designed accommodations suited for solo executives, couples, and traveling families.</p>
+      </div>
+      <div class="room-types-showcase" id="room-types-detailed">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: ABOUT US (Editable by Admin) -->
+    <section id="tab-about" class="view">
+      <div class="static-page-card">
+        <div class="page-header-row">
+          <h2 id="about-heading">About Grand Horizon Luxury Hotel</h2>
+          <button class="btn btn-outline btn-sm admin-only hidden" onclick="openEditPageModal('about')">✏️ Edit Content</button>
+        </div>
+        <div id="about-content" class="rich-content">
+          <!-- Content dynamically rendered -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CUSTOMER SERVICE Q&A (Editable by Admin) -->
+    <section id="tab-faq" class="view">
+      <div class="static-page-card">
+        <div class="page-header-row">
+          <div>
+            <h2 id="faq-heading">Frequently Asked Questions & Customer Service Q&A</h2>
+            <p class="subtitle">Quick answers regarding check-in times, cancellation policies, dining and Wi-Fi.</p>
+          </div>
+          <button class="btn btn-outline btn-sm admin-only hidden" onclick="openEditPageModal('faq')">✏️ Edit Q&A</button>
+        </div>
+        <div id="faq-content" class="faq-accordion">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LOCAL TRAVEL & SHIPPING GUIDE (Editable by Admin) -->
+    <section id="tab-guide" class="view">
+      <div class="static-page-card">
+        <div class="page-header-row">
+          <div>
+            <h2 id="guide-heading">Local Travel & Shipping / Luggage Guide</h2>
+            <p class="subtitle">Airport transfers, local sightseeing, concierge luggage assistance, and express parcel shipping.</p>
+          </div>
+          <button class="btn btn-outline btn-sm admin-only hidden" onclick="openEditPageModal('guide')">✏️ Edit Guide</button>
+        </div>
+        <div id="guide-content" class="rich-content">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: CONTACT & PRIVACY POLICY -->
+    <section id="tab-contact" class="view">
+      <div class="contact-split">
+        <div class="static-page-card">
+          <div class="page-header-row">
+            <h3 id="contact-heading">Hotel Contact Information</h3>
+            <button class="btn btn-outline btn-sm admin-only hidden" onclick="openEditPageModal('contact')">✏️ Edit Info</button>
+          </div>
+          <div id="contact-info-content" class="contact-details-box">
+            <!-- Populated by JS -->
+          </div>
+
+          <h4 class="mt-4">Send Message to Front Desk</h4>
+          <form id="hotel-contact-form" class="mt-2">
+            <div class="form-group">
+              <label for="c-name">Your Name</label>
+              <input type="text" id="c-name" required placeholder="John Doe">
+            </div>
+            <div class="form-group">
+              <label for="c-email">Email</label>
+              <input type="email" id="c-email" required placeholder="guest@example.com">
+            </div>
+            <div class="form-group">
+              <label for="c-msg">Message</label>
+              <textarea id="c-msg" rows="3" required placeholder="Inquire about airport pickup, banquets or special requests..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Send Inquiry</button>
+          </form>
+        </div>
+
+        <div class="static-page-card">
+          <div class="page-header-row">
+            <h3 id="privacy-heading">Hotel Privacy & Cancellation Policy</h3>
+            <button class="btn btn-outline btn-sm admin-only hidden" onclick="openEditPageModal('privacy')">✏️ Edit Policy</button>
+          </div>
+          <div id="privacy-content" class="rich-content">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: MY BOOKINGS (Guest Only) -->
+    <section id="tab-my-bookings" class="view">
+      <div class="page-header">
+        <h2>My Hotel Bookings & Reservations</h2>
+        <p>View your reservations, modify dates, or cancel up to 3 days prior to arrival date.</p>
+      </div>
+
+      <div class="policy-alert">
+        <span class="icon">ℹ️</span>
+        <div>
+          <strong>Important Booking Policy:</strong>
+          <p>As per hotel rules, guests can change or cancel reservations at any time <strong>at least 3 days before arrival</strong>. Cancellations and modifications within 3 days are locked to maintain room holding integrity.</p>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Destination</th>
+              <th>Room Type</th>
+              <th>Check-In</th>
+              <th>Check-Out</th>
+              <th>Guests / Nights</th>
+              <th>Total Fare</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="user-bookings-tbody">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 8: MY PROFILE (Guest Only) -->
+    <section id="tab-profile" class="view">
+      <div class="profile-container">
+        <div class="profile-card">
+          <div class="profile-banner">
+            <div class="profile-avatar-circle" id="prof-avatar">G</div>
+            <div class="profile-titles">
+              <h3 id="prof-name-display">Guest User</h3>
+              <p id="prof-email-display">guest@hotel.com</p>
+            </div>
+          </div>
+
+          <form id="profile-form" class="profile-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="prof-fullname">Full Name</label>
+                <input type="text" id="prof-fullname" required>
+              </div>
+              <div class="form-group">
+                <label for="prof-phone">Contact Phone</label>
+                <input type="tel" id="prof-phone" placeholder="+91 9876543210">
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="prof-city">Home City / Country</label>
+                <input type="text" id="prof-city" placeholder="Chennai, India">
+              </div>
+              <div class="form-group">
+                <label for="prof-idproof">Government ID Number (Aadhaar / Passport)</label>
+                <input type="text" id="prof-idproof" placeholder="XXXX-XXXX-XXXX">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="prof-pref">Room & Dietary Preferences</label>
+              <textarea id="prof-pref" rows="3" placeholder="e.g. Non-smoking room, high floor, vegetarian breakfast..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Update Profile</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 9: ADMIN PANEL (Hotel Admin Only) -->
+    <section id="tab-admin-panel" class="view">
+      <div class="page-header">
+        <div>
+          <h2>Hotel Administrator Management Portal</h2>
+          <p>Control room pricing, inventory capacity, modify guest bookings, cancel bookings, and update static website pages.</p>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="admin-tab-nav">
+        <button class="admin-tab-btn active" data-atab="admin-rooms">1. Room Quantities & Prices</button>
+        <button class="admin-tab-btn" data-atab="admin-all-bookings">2. All Customer Bookings</button>
+        <button class="admin-tab-btn" data-atab="admin-static-pages">3. Modify Static Pages</button>
+      </div>
+
+      <!-- Admin Pane 1: Room Prices & Quantities -->
+      <div id="admin-rooms" class="admin-pane active">
+        <div class="table-card">
+          <div class="card-header-bar">
+            <h4>Manage 4 Room Types (Price & Quantity)</h4>
+            <span class="badge badge-primary">Direct Inventory Control</span>
+          </div>
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Room Type</th>
+                <th>Current Price / Night</th>
+                <th>Total Rooms</th>
+                <th>Available Rooms</th>
+                <th>Max Guests</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-rooms-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Pane 2: All Bookings -->
+      <div id="admin-all-bookings" class="admin-pane">
+        <div class="table-card">
+          <div class="card-header-bar">
+            <h4>All Hotel Guest Bookings (View, Modify or Cancel)</h4>
+            <span class="badge badge-info">Admin Override Control</span>
+          </div>
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Guest Email & Name</th>
+                <th>Destination</th>
+                <th>Room Type</th>
+                <th>Check-In & Out</th>
+                <th>Total Fare</th>
+                <th>Status</th>
+                <th>Admin Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-all-bookings-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Pane 3: Static Pages List -->
+      <div id="admin-static-pages" class="admin-pane">
+        <div class="static-editor-list">
+          <div class="page-edit-item">
+            <div>
+              <h4>About Us Information</h4>
+              <p>Hotel history, architecture, amenities summary and management message.</p>
+            </div>
+            <button class="btn btn-outline" onclick="openEditPageModal('about')">Edit About Us</button>
+          </div>
+          <div class="page-edit-item">
+            <div>
+              <h4>Customer Service Q&A (FAQ)</h4>
+              <p>Frequently asked questions, timings, check-in instructions, and payment policies.</p>
+            </div>
+            <button class="btn btn-outline" onclick="openEditPageModal('faq')">Edit FAQ</button>
+          </div>
+          <div class="page-edit-item">
+            <div>
+              <h4>Local Travel & Shipping Guide</h4>
+              <p>Nearby sightseeing, airport transit, cab bookings, and baggage shipping guidance.</p>
+            </div>
+            <button class="btn btn-outline" onclick="openEditPageModal('guide')">Edit Travel Guide</button>
+          </div>
+          <div class="page-edit-item">
+            <div>
+              <h4>Contact & Customer Care Details</h4>
+              <p>Phone numbers, email addresses, concierge desk address and front office hours.</p>
+            </div>
+            <button class="btn btn-outline" onclick="openEditPageModal('contact')">Edit Contact Info</button>
+          </div>
+          <div class="page-edit-item">
+            <div>
+              <h4>Privacy & 3-Day Cancellation Policy</h4>
+              <p>Data privacy declaration and the 3-day arrival cancellation terms.</p>
+            </div>
+            <button class="btn btn-outline" onclick="openEditPageModal('privacy')">Edit Privacy Policy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- Modal: Login -->
+  <div id="modal-login" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-login')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">🔑</span>
+        <h3>Sign In to Grand Horizon</h3>
+        <p>Access your reservations and manage bookings.</p>
+      </div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="guest@hotel.com or admin@hotel.com">
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Password</label>
+          <input type="password" id="login-pass" required placeholder="••••••••">
+        </div>
+        <div class="demo-login-tips">
+          <span>Demo Guest: <code>guest@hotel.com / guest123</code></span><br>
+          <span>Demo Admin: <code>admin@hotel.com / admin123</code></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Register -->
+  <div id="modal-register" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-register')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">✨</span>
+        <h3>Create Guest Account</h3>
+        <p>Register to book luxury suites and view booking history.</p>
+      </div>
+      <form id="register-form">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="e.g. John Doe">
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" required placeholder="e.g. john@example.com">
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Phone Number</label>
+          <input type="tel" id="reg-phone" placeholder="+91 9876543210">
+        </div>
+        <div class="form-group">
+          <label for="reg-pass">Password</label>
+          <input type="password" id="reg-pass" required minlength="6" placeholder="At least 6 characters">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Book Room & Simulated Payment Gateway -->
+  <div id="modal-book-room" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="close-btn" onclick="closeModal('modal-book-room')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">💳</span>
+        <h3>Reserve Room & Secure Payment</h3>
+        <p>Review booking summary and complete payment confirmation.</p>
+      </div>
+
+      <div class="booking-summary-strip" id="booking-modal-summary">
+        <!-- Rendered by JS -->
+      </div>
+
+      <form id="booking-payment-form">
+        <input type="hidden" id="book-room-id">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="book-guest-name">Primary Guest Full Name</label>
+            <input type="text" id="book-guest-name" required>
+          </div>
+          <div class="form-group">
+            <label for="book-guest-email">Confirmation Email</label>
+            <input type="email" id="book-guest-email" required>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="book-guest-phone">Phone Number</label>
+            <input type="tel" id="book-guest-phone" required placeholder="+91 9876543210">
+          </div>
+          <div class="form-group">
+            <label for="book-special-req">Special Requests (Optional)</label>
+            <input type="text" id="book-special-req" placeholder="e.g. Quiet room, late check-in">
+          </div>
+        </div>
+
+        <!-- Simulated Payment Options -->
+        <div class="payment-box">
+          <h4>Simulated Payment Gateway (No Real Charge)</h4>
+          <div class="payment-method-selector">
+            <label class="pay-option">
+              <input type="radio" name="pay-method" value="Card" checked>
+              <span>💳 Credit / Debit Card</span>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="pay-method" value="UPI">
+              <span>📱 Instant UPI (GPay/PhonePe)</span>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="pay-method" value="NetBanking">
+              <span>🏦 Net Banking</span>
+            </label>
+          </div>
+
+          <div id="card-fields" class="form-grid mt-2">
+            <div class="form-group">
+              <label>Card Number</label>
+              <input type="text" placeholder="4532 •••• •••• 8899" maxlength="19">
+            </div>
+            <div class="form-group">
+              <label>Expiry / CVV</label>
+              <input type="text" placeholder="12/28 &bull; 345">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions mt-3">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-book-room')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-confirm-pay">Confirm & Pay Total Amount</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Modify Booking (Guest or Admin) -->
+  <div id="modal-modify-booking" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-modify-booking')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">✏️</span>
+        <h3>Change Booking Details</h3>
+        <p id="modify-modal-desc">Modify your stay dates or guest count.</p>
+      </div>
+      <form id="modify-booking-form">
+        <input type="hidden" id="modify-booking-id">
+        <div class="form-group">
+          <label for="modify-checkin">New Check-In Date</label>
+          <input type="date" id="modify-checkin" required>
+        </div>
+        <div class="form-group">
+          <label for="modify-checkout">New Check-Out Date</label>
+          <input type="date" id="modify-checkout" required>
+        </div>
+        <div class="form-group">
+          <label for="modify-guests">Number of Guests</label>
+          <select id="modify-guests">
+            <option value="1">1 Adult</option>
+            <option value="2">2 Adults</option>
+            <option value="3">3 Adults</option>
+            <option value="4">4 Guests</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Edit Room Type (Price & Quantity) -->
+  <div id="modal-admin-edit-room" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-admin-edit-room')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">⚙️</span>
+        <h3 id="admin-room-title">Update Room Type</h3>
+        <p>Modify room inventory quantity and per-night pricing.</p>
+      </div>
+      <form id="admin-edit-room-form">
+        <input type="hidden" id="admin-room-id">
+        <div class="form-group">
+          <label for="admin-room-price">Price Per Night (₹)</label>
+          <input type="number" id="admin-room-price" min="500" required>
+        </div>
+        <div class="form-group">
+          <label for="admin-room-total">Total Rooms in Hotel</label>
+          <input type="number" id="admin-room-total" min="1" required>
+        </div>
+        <div class="form-group">
+          <label for="admin-room-avail">Available Rooms Right Now</label>
+          <input type="number" id="admin-room-avail" min="0" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Save Room Updates</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Edit Static Page -->
+  <div id="modal-edit-static-page" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="close-btn" onclick="closeModal('modal-edit-static-page')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">📝</span>
+        <h3 id="static-page-modal-title">Edit Static Page Content</h3>
+        <p>Update text and guidelines shown on the public website.</p>
+      </div>
+      <form id="static-page-form">
+        <input type="hidden" id="static-page-key">
+        <div class="form-group">
+          <label for="static-page-title-input">Page Heading / Section Title</label>
+          <input type="text" id="static-page-title-input" required>
+        </div>
+        <div class="form-group">
+          <label for="static-page-body-input">Page Content (Supports Line Breaks)</label>
+          <textarea id="static-page-body-input" rows="8" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Save Page Content</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Write Review -->
+  <div id="modal-review" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-review')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">⭐</span>
+        <h3>Write a Guest Review</h3>
+        <p>Share your experience with future guests.</p>
+      </div>
+      <form id="review-form">
+        <div class="form-group">
+          <label for="rev-name">Your Name</label>
+          <input type="text" id="rev-name" required placeholder="e.g. Priyanshu M.">
+        </div>
+        <div class="form-group">
+          <label for="rev-room">Room Stayed In</label>
+          <select id="rev-room">
+            <option value="Deluxe Suite">Deluxe Suite</option>
+            <option value="Executive Suite">Executive Suite</option>
+            <option value="Presidential Family Suite">Presidential Family Suite</option>
+            <option value="Standard Room">Standard Room</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="rev-rating">Rating (Stars)</label>
+          <select id="rev-rating">
+            <option value="5">⭐⭐⭐⭐⭐ 5 Stars (Exceptional)</option>
+            <option value="4">⭐⭐⭐⭐ 4 Stars (Very Good)</option>
+            <option value="3">⭐⭐⭐ 3 Stars (Average)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="rev-comment">Review Comments</label>
+          <textarea id="rev-comment" rows="3" required placeholder="The breakfast spread was marvelous and sea view spectacular..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Submit Review</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="hotel-footer">
+    <div class="container footer-content">
+      <div class="footer-col">
+        <h4>Grand Horizon Luxury Suites</h4>
+        <p>A flagship hospitality destination providing exquisite room accommodations, fine dining, and bespoke concierge travel solutions.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Navigation</h4>
+        <ul>
+          <li><a href="javascript:void(0)" onclick="switchTab('rooms')">Room Introductions</a></li>
+          <li><a href="javascript:void(0)" onclick="switchTab('about')">About Our Heritage</a></li>
+          <li><a href="javascript:void(0)" onclick="switchTab('faq')">Customer Service Q&A</a></li>
+          <li><a href="javascript:void(0)" onclick="switchTab('guide')">Travel & Shipping Guide</a></li>
+          <li><a href="javascript:void(0)" onclick="switchTab('contact')">Privacy & 3-Day Cancellation</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact Concierge</h4>
+        <p>📍 100 Marine Boulevard, Chennai - 600001<br>
+           📞 +91 44 2855 9000 &bull; reservations@grandhorizon.com</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Grand Horizon Luxury Hotels &bull; Internet Programming Lab Experiment 2 &bull; Pure HTML, CSS & Vanilla JS</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

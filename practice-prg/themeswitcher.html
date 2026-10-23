@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theme Switcher Demo</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+        <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
+
+        <h1>Theme Switcher Project</h1>
+        <p>Switch between <strong>Light Theme</strong> and <strong>Dark Theme</strong> using the button in the top right corner. Your preference is automatically saved!</p>
+
+        <h2>Project Pages</h2>
+        <ul>
+            <li><a href="task1.html" style="color: inherit; font-weight: 600;">Task 1 - Full Student Registration Form</a></li>
+            <li><a href="task2.html" style="color: inherit; font-weight: 600;">Task 2 - Quick Registration</a></li>
+            <li><a href="task3.html" style="color: inherit; font-weight: 600;">Task 3 - College Info</a></li>
+            <li><a href="task4.html" style="color: inherit; font-weight: 600;">Task 4 - Feedback Form</a></li>
+            <li><a href="task5.html" style="color: inherit; font-weight: 600;">Task 5 - Event Registration Calculator</a></li>
+        </ul>
+
+        <h2>Theme Test Components</h2>
+        <form onsubmit="return false;">
+            <label for="sample-input">Sample Input Field:</label><br>
+            <input type="text" id="sample-input" placeholder="Type something here..."><br>
+
+            <label for="sample-select">Sample Dropdown:</label><br>
+            <select id="sample-select">
+                <option>Option 1</option>
+                <option>Option 2</option>
+                <option>Option 3</option>
+            </select><br>
+
+            <button type="button" onclick="alert('Theme toggle is working!')">Test Button</button>
+        </form>
+    </div>
+
+</body>
+
+</html>

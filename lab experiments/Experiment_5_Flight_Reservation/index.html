@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 5 - AeroGlobe International Flight Reservation System</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Demo Top Bar -->
+  <div class="demo-bar">
+    <div class="container demo-flex">
+      <span>💡 <strong>Quick Demo Credentials:</strong> Passenger: <code>flyer@aeroglobe.com / fly123</code> | Admin: <code>admin@aeroglobe.com / admin123</code></span>
+      <div class="demo-actions">
+        <button class="chip" onclick="quickLogin('flyer')">Login as Passenger</button>
+        <button class="chip" onclick="quickLogin('admin')">Login as Airline Admin</button>
+        <button class="chip chip-danger" onclick="resetToSampleData()">Reset Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Navigation Bar -->
+  <header class="app-header">
+    <div class="container header-flex">
+      <div class="brand">
+        <span class="brand-logo">✈️</span>
+        <div class="brand-info">
+          <h1>AeroGlobe International Airways</h1>
+          <p>Internet Programming Lab &bull; Experiment 5</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-btn active" data-tab="search-flights">Search Flights</button>
+        <button class="nav-btn" data-tab="booking-status">Booking Status (PNR)</button>
+        <button class="nav-btn" data-tab="feedback">Customer Feedback</button>
+        <button class="nav-btn user-only hidden" data-tab="my-tickets">My Tickets & Itinerary</button>
+        <button class="nav-btn user-only hidden" data-tab="cancel-flight">Cancel Ticket</button>
+        <button class="nav-btn admin-only hidden" data-tab="admin-reports">Admin Reports & Fleet</button>
+      </nav>
+
+      <div class="auth-box">
+        <div id="auth-buttons">
+          <button class="btn btn-outline" id="btn-show-login">Sign In</button>
+          <button class="btn btn-primary" id="btn-show-register">Register</button>
+        </div>
+        <div id="user-info-pill" class="user-pill hidden">
+          <span class="user-avatar" id="avatar-initial">F</span>
+          <div class="user-text">
+            <span class="uname" id="user-display-name">Frequent Flyer</span>
+            <span class="urole" id="user-display-role">Passenger</span>
+          </div>
+          <button class="btn btn-sm btn-logout" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Body Content -->
+  <main class="container main-content">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: SEARCH FLIGHTS PAGE -->
+    <section id="tab-search-flights" class="tab-pane active">
+      <div class="flight-hero">
+        <div class="hero-caption">
+          <span class="tag">Global Distribution System (GDS)</span>
+          <h2>Fly Worldwide with Real-Time Inventory & Best Fares</h2>
+          <p>Instant seat maps, premium cabin classes, and confirmed e-tickets across domestic and international routes.</p>
+        </div>
+
+        <div class="flight-search-box">
+          <form id="flight-search-form">
+            <div class="search-fields-grid">
+              <div class="form-group">
+                <label for="flight-origin">🛫 From (Origin Airport)</label>
+                <select id="flight-origin" required>
+                  <option value="MAA" selected>Chennai (MAA) - Chennai Intl</option>
+                  <option value="DEL">Delhi (DEL) - Indira Gandhi Intl</option>
+                  <option value="BOM">Mumbai (BOM) - Chhatrapati Shivaji</option>
+                  <option value="BLR">Bangalore (BLR) - Kempegowda Intl</option>
+                  <option value="DXB">Dubai (DXB) - Dubai International</option>
+                  <option value="SIN">Singapore (SIN) - Changi Airport</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="flight-destination">🛬 To (Destination Airport)</label>
+                <select id="flight-destination" required>
+                  <option value="DEL" selected>Delhi (DEL) - Indira Gandhi Intl</option>
+                  <option value="MAA">Chennai (MAA) - Chennai Intl</option>
+                  <option value="BOM">Mumbai (BOM) - Chhatrapati Shivaji</option>
+                  <option value="BLR">Bangalore (BLR) - Kempegowda Intl</option>
+                  <option value="DXB">Dubai (DXB) - Dubai International</option>
+                  <option value="SIN">Singapore (SIN) - Changi Airport</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="flight-dep-date">📅 Departure Date</label>
+                <input type="date" id="flight-dep-date" required>
+              </div>
+
+              <div class="form-group">
+                <label for="flight-cabin-class">💺 Cabin Class</label>
+                <select id="flight-cabin-class">
+                  <option value="ALL">All Cabin Classes</option>
+                  <option value="Economy">Economy Class</option>
+                  <option value="Premium Economy">Premium Economy</option>
+                  <option value="Business">Business Class</option>
+                  <option value="First Class">First Class Suite</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-search-flights">🔍 Search Available Flights</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Flight Results List -->
+      <div class="results-bar">
+        <div>
+          <h3 id="flight-results-heading">Direct & Connecting Flights</h3>
+          <p class="subtitle" id="flight-results-subtitle">Showing live schedules from Chennai (MAA) to Delhi (DEL).</p>
+        </div>
+      </div>
+
+      <div class="flights-list" id="flights-container">
+        <!-- Dynamically rendered flight cards -->
+      </div>
+    </section>
+
+    <!-- TAB 2: VIEW BOOKING STATUS PAGE (SEARCH BY PNR) -->
+    <section id="tab-booking-status" class="tab-pane">
+      <div class="status-lookup-card">
+        <div class="lookup-header">
+          <span class="icon">✈️</span>
+          <h2>View Booking Status & Travel Itinerary</h2>
+          <p>Retrieve live flight confirmation, check-in gate info, and baggage allowance by entering your 6-character PNR reference.</p>
+        </div>
+
+        <form id="pnr-lookup-form" class="lookup-form">
+          <div class="lookup-input-group">
+            <input type="text" id="flight-pnr-input" maxlength="8" placeholder="Enter Booking Ref / PNR (e.g. AG-8012)" required>
+            <button type="submit" class="btn btn-primary">Retrieve Status</button>
+          </div>
+          <span class="lookup-hint">Sample confirmed PNR: <code>AG-8012</code> or reserve a new flight.</span>
+        </form>
+
+        <div id="booking-status-result-card" class="status-result-box hidden">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CUSTOMER FEEDBACK & REVIEWS PAGE -->
+    <section id="tab-feedback" class="tab-pane">
+      <div class="feedback-layout">
+        <div class="feedback-form-card">
+          <div class="card-header-bar">
+            <h3>Customer Flight Feedback</h3>
+            <span class="badge badge-accent">Passenger Care</span>
+          </div>
+          <p class="subtitle">Rate your in-flight comfort, cabin crew attentiveness, on-time performance and meals.</p>
+
+          <form id="form-customer-feedback" class="mt-3">
+            <div class="form-group">
+              <label for="fb-name">Passenger Name</label>
+              <input type="text" id="fb-name" required placeholder="e.g. Aathi Vignesh">
+            </div>
+            <div class="form-group">
+              <label for="fb-flight">Flight Number Flown</label>
+              <select id="fb-flight" required>
+                <!-- Populated by JS -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fb-rating">Overall Experience Rating</label>
+              <select id="fb-rating">
+                <option value="5">⭐⭐⭐⭐⭐ 5 Stars (Exceptional)</option>
+                <option value="4">⭐⭐⭐⭐ 4 Stars (Very Good)</option>
+                <option value="3">⭐⭐⭐ 3 Stars (Average)</option>
+                <option value="2">⭐⭐ 2 Stars (Needs Improvement)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="fb-comment">Detailed Feedback & Comments</label>
+              <textarea id="fb-comment" rows="3" required placeholder="Cabin crew was polite, smooth landing at DEL, and in-flight entertainment was responsive..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Submit Feedback</button>
+          </form>
+        </div>
+
+        <div class="feedback-feed-card">
+          <h3>Recent Passenger Testimonials</h3>
+          <p class="subtitle">Verified ratings submitted by recent travelers.</p>
+          <div class="feedbacks-container mt-3" id="feedbacks-container">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MY TICKETS & ITINERARY PAGE (Passenger Only) -->
+    <section id="tab-my-tickets" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>My Flight Reservations & E-Tickets</h2>
+          <p>Review active travel bookings, download printable boarding passes, and view baggage entitlements.</p>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Booking Ref (PNR)</th>
+              <th>Airline & Flight</th>
+              <th>Route (From &rarr; To)</th>
+              <th>Departure Time</th>
+              <th>Cabin & Seats</th>
+              <th>Total Fare</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="user-tickets-tbody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: CANCEL TICKET PAGE -->
+    <section id="tab-cancel-flight" class="tab-pane">
+      <div class="cancel-container">
+        <div class="cancel-card">
+          <div class="card-header-bar">
+            <h3>Cancel Flight Reservation</h3>
+            <span class="badge badge-danger">Instant E-Refund</span>
+          </div>
+          <p class="subtitle">Submit cancellation requests for upcoming flights. Seat inventory will be released and simulated refund processed.</p>
+
+          <form id="form-cancel-flight" class="mt-3">
+            <div class="form-group">
+              <label for="cancel-flight-pnr">Enter Booking Reference (PNR)</label>
+              <input type="text" id="cancel-flight-pnr" required placeholder="e.g. AG-8012">
+            </div>
+            <div class="form-group">
+              <label for="cancel-flight-reason">Reason for Cancellation</label>
+              <select id="cancel-flight-reason">
+                <option value="Schedule change">Personal schedule conflict</option>
+                <option value="Visa / Travel document delay">Visa or travel document delay</option>
+                <option value="Medical grounds">Medical grounds</option>
+                <option value="Other">Other reason</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-danger btn-block">Cancel My Flight</button>
+          </form>
+
+          <div id="cancel-success-box" class="cancel-summary hidden mt-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: ADMIN REPORTS & FLEET MANAGEMENT (Admin Only) -->
+    <section id="tab-admin-reports" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>Airline Administrator Control Center & Reports</h2>
+          <p>Monitor airline inventory, total flight revenues, passenger manifests, and add/update flight schedules.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-admin-add-flight">➕ Add Flight Schedule</button>
+      </div>
+
+      <!-- Report Analytics Metrics -->
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-num" id="adm-total-flights">0</span>
+          <span class="metric-title">Scheduled Flights</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-num" id="adm-total-bookings">0</span>
+          <span class="metric-title">Confirmed E-Tickets</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-num" id="adm-total-revenue">₹0</span>
+          <span class="metric-title">Gross Ticket Revenue</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-num" id="adm-load-factor">0%</span>
+          <span class="metric-title">Passenger Load Factor</span>
+        </div>
+      </div>
+
+      <!-- Sub Tabs -->
+      <div class="admin-subtabs mt-4">
+        <button class="adm-subtab-btn active" data-sub="admin-fleet">Flight Fleet Schedules</button>
+        <button class="adm-subtab-btn" data-sub="admin-manifest">Passenger Booking Manifest</button>
+      </div>
+
+      <!-- Sub-pane 1: Flight Schedules -->
+      <div id="admin-fleet" class="adm-pane active">
+        <div class="table-card mt-2">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Flight No</th>
+                <th>Airline & Aircraft</th>
+                <th>Sector (Origin &rarr; Dest)</th>
+                <th>Departure & Arrival</th>
+                <th>Economy / Business Fares</th>
+                <th>Seats (Avail/Total)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-fleet-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-pane 2: Passenger Manifest -->
+      <div id="admin-manifest" class="adm-pane">
+        <div class="table-card mt-2">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>PNR</th>
+                <th>Passenger Name</th>
+                <th>Flight</th>
+                <th>Travel Date</th>
+                <th>Cabin & Seat</th>
+                <th>Fare Paid</th>
+                <th>Payment Gateway</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-manifest-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- Modal: Book Ticket & Aircraft Seat Map & Payment -->
+  <div id="modal-book-flight" class="modal hidden">
+    <div class="modal-card modal-xl">
+      <button class="close-btn" onclick="closeModal('modal-book-flight')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">✈️</span>
+        <h3 id="book-flight-title">Flight Reservation & Seat Allocation</h3>
+        <p id="book-flight-route">AI-504 &bull; Chennai (MAA) &rarr; Delhi (DEL)</p>
+      </div>
+
+      <div class="flight-detail-strip" id="modal-flight-summary">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="booking-split-container">
+        <!-- Left: Interactive Aircraft Cabin Seat Layout -->
+        <div class="seat-map-wrapper">
+          <div class="aircraft-cockpit">
+            <span>✈️ Cockpit</span>
+          </div>
+
+          <div class="seat-legend-bar">
+            <span><span class="seat-sample free"></span> Avail</span>
+            <span><span class="seat-sample picked"></span> Selected</span>
+            <span><span class="seat-sample occ"></span> Occupied</span>
+          </div>
+
+          <div class="aircraft-fuselage" id="aircraft-seat-grid">
+            <!-- Dynamically rendered 6-abreast seat map -->
+          </div>
+        </div>
+
+        <!-- Right: Passenger Form & Simulated Payment -->
+        <div class="passenger-payment-wrapper">
+          <h4>Passenger Details</h4>
+          <form id="form-confirm-flight-booking">
+            <input type="hidden" id="book-flight-id">
+            <input type="hidden" id="book-flight-class">
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="flyer-name">Passenger Full Name</label>
+                <input type="text" id="flyer-name" required placeholder="e.g. Aathi Vignesh">
+              </div>
+              <div class="form-group">
+                <label for="flyer-age">Age</label>
+                <input type="number" id="flyer-age" min="1" max="115" value="22" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="flyer-email">Email Address</label>
+                <input type="email" id="flyer-email" required placeholder="flyer@example.com">
+              </div>
+              <div class="form-group">
+                <label for="flyer-phone">Mobile Number</label>
+                <input type="tel" id="flyer-phone" required placeholder="+91 9876543210">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="flyer-meal">In-Flight Meal Preference</label>
+              <select id="flyer-meal">
+                <option value="Vegetarian Hindu Meal (AVML)">Vegetarian Hindu Meal (AVML)</option>
+                <option value="Non-Vegetarian Standard">Non-Vegetarian Standard</option>
+                <option value="Jain Meal (VJML)">Jain Meal (VJML)</option>
+                <option value="Diabetic Meal (DBML)">Diabetic Meal (DBML)</option>
+              </select>
+            </div>
+
+            <h4 class="mt-3">Simulated Payment Gateway</h4>
+            <div class="payment-options-grid">
+              <label class="pay-chip">
+                <input type="radio" name="flight-pay-method" value="Credit/Debit Card" checked>
+                <span>💳 Card</span>
+              </label>
+              <label class="pay-chip">
+                <input type="radio" name="flight-pay-method" value="Instant UPI">
+                <span>📱 UPI</span>
+              </label>
+              <label class="pay-chip">
+                <input type="radio" name="flight-pay-method" value="Net Banking">
+                <span>🏦 NetBanking</span>
+              </label>
+            </div>
+
+            <div class="fare-total-strip mt-3">
+              <span>Selected Seat: <strong id="selected-seat-display">None</strong></span>
+              <span>Total Fare: <strong id="modal-total-fare-display" style="color: #0284c7; font-size: 1.25rem;">₹0</strong></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block mt-3" id="btn-pay-flight-ticket" disabled>
+              Select a Seat to Confirm Booking
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Login -->
+  <div id="modal-login" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-login')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">✈️</span>
+        <h3>Airline Passenger / Admin Login</h3>
+        <p>Access your flight itineraries and manage travel bookings.</p>
+      </div>
+      <form id="form-login">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="flyer@aeroglobe.com or admin@aeroglobe.com">
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Password</label>
+          <input type="password" id="login-pass" required placeholder="••••••••">
+        </div>
+        <div style="display: flex; justify-content: flex-end;">
+          <a href="javascript:void(0)" onclick="openForgotModal()" style="font-size: 0.8rem; color: #0284c7;">Forgot Password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Forgot Password -->
+  <div id="modal-forgot-password" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-forgot-password')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">🔑</span>
+        <h3>Reset Account Password</h3>
+        <p>Enter your registered email address to set a new password.</p>
+      </div>
+      <form id="form-forgot-password">
+        <div class="form-group">
+          <label for="forgot-email">Account Email</label>
+          <input type="email" id="forgot-email" required placeholder="flyer@aeroglobe.com">
+        </div>
+        <div class="form-group">
+          <label for="forgot-newpass">New Password</label>
+          <input type="password" id="forgot-newpass" required minlength="6" placeholder="Enter new password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Reset Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Register -->
+  <div id="modal-register" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-register')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">📝</span>
+        <h3>Join AeroGlobe Mileage Club</h3>
+        <p>Create an account to book flights and manage e-tickets.</p>
+      </div>
+      <form id="form-register">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="e.g. Aathi Vignesh">
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" required placeholder="flyer@example.com">
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Mobile Phone</label>
+          <input type="tel" id="reg-phone" required placeholder="+91 9876543210">
+        </div>
+        <div class="form-group">
+          <label for="reg-pass">Password</label>
+          <input type="password" id="reg-pass" required minlength="6" placeholder="At least 6 characters">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Add / Edit Flight -->
+  <div id="modal-flight-form" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="close-btn" onclick="closeModal('modal-flight-form')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">✈️</span>
+        <h3 id="admin-flight-form-title">Add New Flight Schedule</h3>
+        <p>Enter airline carrier, aircraft model, route, timings, and class fares.</p>
+      </div>
+      <form id="form-save-flight">
+        <input type="hidden" id="edit-flight-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fl-in-no">Flight Code</label>
+            <input type="text" id="fl-in-no" required placeholder="e.g. AI-804">
+          </div>
+          <div class="form-group">
+            <label for="fl-in-airline">Airline Carrier</label>
+            <input type="text" id="fl-in-airline" required placeholder="e.g. Air India">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fl-in-aircraft">Aircraft Model</label>
+            <input type="text" id="fl-in-aircraft" required placeholder="e.g. Airbus A350-900">
+          </div>
+          <div class="form-group">
+            <label for="fl-in-seats">Total Aircraft Capacity</label>
+            <input type="number" id="fl-in-seats" min="30" max="450" value="180" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fl-in-origin">Origin Airport Code</label>
+            <input type="text" id="fl-in-origin" required placeholder="MAA">
+          </div>
+          <div class="form-group">
+            <label for="fl-in-dest">Destination Airport Code</label>
+            <input type="text" id="fl-in-dest" required placeholder="DEL">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fl-in-deptime">Departure Time</label>
+            <input type="time" id="fl-in-deptime" required value="08:30">
+          </div>
+          <div class="form-group">
+            <label for="fl-in-arrtime">Arrival Time</label>
+            <input type="time" id="fl-in-arrtime" required value="11:15">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fl-in-econ-fare">Economy Fare (₹)</label>
+            <input type="number" id="fl-in-econ-fare" min="1500" value="4899" required>
+          </div>
+          <div class="form-group">
+            <label for="fl-in-biz-fare">Business Class Fare (₹)</label>
+            <input type="number" id="fl-in-biz-fare" min="5000" value="14500" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block mt-3">Save Flight to GDS</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Print E-Ticket / Boarding Pass -->
+  <div id="modal-flight-ticket-view" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="close-btn" onclick="closeModal('modal-flight-ticket-view')">&times;</button>
+      <div id="flight-ticket-printable-content">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>&copy; 2026 AeroGlobe International Airways &bull; Internet Programming Lab Experiment 5 &bull; Pure HTML, CSS & Vanilla JS</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

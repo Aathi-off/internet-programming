@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 4 - National Rail Reservation System (IRCTC Simulator)</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Cabinet+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Demo Top Bar -->
+  <div class="demo-bar">
+    <div class="container demo-flex">
+      <span>💡 <strong>Quick Demo Credentials:</strong> Passenger: <code>passenger@rail.gov.in / rail123</code> | Admin: <code>admin@rail.gov.in / admin123</code></span>
+      <div class="demo-actions">
+        <button class="chip" onclick="quickLogin('passenger')">Login as Passenger</button>
+        <button class="chip" onclick="quickLogin('admin')">Login as Railway Admin</button>
+        <button class="chip chip-danger" onclick="resetToSampleData()">Reset Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="container header-flex">
+      <div class="brand">
+        <span class="brand-logo">🚆</span>
+        <div class="brand-info">
+          <h1>National Railway Reservation System</h1>
+          <p>Internet Programming Lab &bull; Experiment 4</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-item active" data-tab="train-search">Search Trains & Book</button>
+        <button class="nav-item" data-tab="pnr-enquiry">PNR Status Enquiry</button>
+        <button class="nav-item" data-tab="cancel-ticket">Cancel & Refund Rules</button>
+        <button class="nav-item user-only hidden" data-tab="my-bookings">My Booked Tickets</button>
+        <button class="nav-item admin-only hidden" data-tab="admin-dashboard">Admin Master Control</button>
+      </nav>
+
+      <div class="auth-box">
+        <div id="auth-buttons">
+          <button class="btn btn-outline" id="btn-show-login">Login</button>
+          <button class="btn btn-primary" id="btn-show-register">Register</button>
+        </div>
+        <div id="user-info-pill" class="user-pill hidden">
+          <span class="user-char" id="user-avatar-initial">P</span>
+          <div class="user-text">
+            <span class="user-name" id="user-display-name">Passenger</span>
+            <span class="user-badge" id="user-display-role">Passenger</span>
+          </div>
+          <button class="btn btn-sm btn-logout" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container main-content">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: TRAIN SEARCH & BOOK -->
+    <section id="tab-train-search" class="tab-view active">
+      <div class="search-banner">
+        <div class="banner-text">
+          <span class="badge badge-accent">IRCTC Core Engine Simulator</span>
+          <h2>Book Train Tickets with Real-Time Seat Availability</h2>
+          <p>Search trains by route, date, and travel classes: 1A, 2A, 3A, Sleeper (SL), and AC Chair Car (CC).</p>
+        </div>
+
+        <div class="search-card">
+          <form id="train-search-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="search-origin">Origin Station</label>
+                <select id="search-origin" required>
+                  <option value="MAS" selected>Chennai Central (MAS)</option>
+                  <option value="SBC">KSR Bengaluru (SBC)</option>
+                  <option value="NDLS">New Delhi (NDLS)</option>
+                  <option value="CBE">Coimbatore Jn (CBE)</option>
+                  <option value="HYB">Hyderabad Deccan (HYB)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="search-dest">Destination Station</label>
+                <select id="search-dest" required>
+                  <option value="SBC" selected>KSR Bengaluru (SBC)</option>
+                  <option value="MAS">Chennai Central (MAS)</option>
+                  <option value="NDLS">New Delhi (NDLS)</option>
+                  <option value="CBE">Coimbatore Jn (CBE)</option>
+                  <option value="HYB">Hyderabad Deccan (HYB)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="search-journey-date">Date of Journey</label>
+                <input type="date" id="search-journey-date" required>
+              </div>
+
+              <div class="form-group">
+                <label for="search-class">Class Type</label>
+                <select id="search-class">
+                  <option value="ALL">All Classes (1A, 2A, 3A, SL, CC)</option>
+                  <option value="1A">1A (AC First Class)</option>
+                  <option value="2A">2A (AC 2 Tier)</option>
+                  <option value="3A">3A (AC 3 Tier)</option>
+                  <option value="SL">SL (Sleeper Class)</option>
+                  <option value="CC">CC (AC Chair Car)</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-search-train">🔍 Find Available Trains & Seats</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Train Search Results -->
+      <div class="results-header">
+        <div>
+          <h3 id="train-results-title">Available Trains on Route</h3>
+          <p class="subtitle" id="train-results-subtitle">Showing trains between Chennai Central (MAS) and KSR Bengaluru (SBC).</p>
+        </div>
+      </div>
+
+      <div class="train-list-container" id="trains-container">
+        <!-- Dynamically rendered trains -->
+      </div>
+    </section>
+
+    <!-- TAB 2: PNR STATUS ENQUIRY -->
+    <section id="tab-pnr-enquiry" class="tab-view">
+      <div class="pnr-enquiry-box">
+        <div class="pnr-header">
+          <span class="pnr-icon">🔎</span>
+          <h2>Passenger PNR Status Enquiry</h2>
+          <p>Enter your 10-digit Passenger Name Record (PNR) number to verify reservation status (Confirmed, RAC, or Waiting List).</p>
+        </div>
+
+        <form id="pnr-search-form" class="pnr-form">
+          <div class="pnr-input-wrap">
+            <input type="text" id="pnr-input" maxlength="10" placeholder="Enter 10-digit PNR Number (e.g. 4829103847)" required>
+            <button type="submit" class="btn btn-primary">Check Status</button>
+          </div>
+          <span class="pnr-hint">Sample active PNR: <code>4829103847</code> or book a new ticket to get an instant PNR.</span>
+        </form>
+
+        <div id="pnr-result-box" class="pnr-result-card hidden">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CANCEL TICKET & REFUND RULES -->
+    <section id="tab-cancel-ticket" class="tab-view">
+      <div class="cancel-split-layout">
+        <!-- Left: Cancel Form -->
+        <div class="cancel-form-box">
+          <div class="card-header-bar">
+            <h3>Cancel Reserved Ticket</h3>
+            <span class="badge badge-danger">Refund Processing</span>
+          </div>
+          <p class="subtitle">Enter your PNR number to submit a ticket cancellation request and calculate refundable amount.</p>
+
+          <form id="ticket-cancellation-form" class="mt-3">
+            <div class="form-group">
+              <label for="cancel-pnr-input">10-Digit PNR Number</label>
+              <input type="text" id="cancel-pnr-input" maxlength="10" required placeholder="Enter PNR to cancel">
+            </div>
+            <div class="form-group">
+              <label for="cancel-reason">Reason for Cancellation</label>
+              <select id="cancel-reason">
+                <option value="Change of travel plans">Change of travel plans</option>
+                <option value="Medical emergency">Medical emergency</option>
+                <option value="Booked alternate train">Booked alternate train</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-danger btn-block">Submit Cancellation Request</button>
+          </form>
+
+          <div id="cancellation-quote-box" class="cancellation-quote hidden mt-3">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Right: Official Railway Refund Rules Table -->
+        <div class="refund-rules-box">
+          <div class="card-header-bar">
+            <h3>Official Railway Refund Rules</h3>
+            <span class="badge badge-info">Rule Policy 2026</span>
+          </div>
+          <p class="subtitle">Refundable percentage is governed by the time of cancellation prior to train departure.</p>
+
+          <table class="styled-table mt-2">
+            <thead>
+              <tr>
+                <th>Cancellation Timing Window</th>
+                <th>Deduction / Clerkage</th>
+                <th>Refundable Fare %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>More than 48 Hours</strong> before departure</td>
+                <td>Standard Flat Clerkage (₹60 - ₹240)</td>
+                <td><strong style="color: #15803d;">90% Refund</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Between 12 to 48 Hours</strong> before departure</td>
+                <td>25% of Base Fare</td>
+                <td><strong style="color: #0284c7;">75% Refund</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Between 4 to 12 Hours</strong> before departure</td>
+                <td>50% of Base Fare</td>
+                <td><strong style="color: #b45309;">50% Refund</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Less than 4 Hours</strong> or Chart Prepared</td>
+                <td>No refund allowed</td>
+                <td><strong style="color: #b91c1c;">0% (No Refund)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MY BOOKINGS (Passenger Only) -->
+    <section id="tab-my-bookings" class="tab-view">
+      <div class="view-header">
+        <div>
+          <h2>My Railway Reservations & E-Tickets</h2>
+          <p>View your booked tickets, check real-time PNR confirmation, and print official boarding passes.</p>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>PNR Number</th>
+              <th>Train Number & Name</th>
+              <th>Route</th>
+              <th>Journey Date & Class</th>
+              <th>Passengers</th>
+              <th>Total Fare</th>
+              <th>PNR Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="user-tickets-tbody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: ADMIN MASTER CONTROL -->
+    <section id="tab-admin-dashboard" class="tab-view">
+      <div class="view-header">
+        <div>
+          <h2>Railway Operations Administrator Portal</h2>
+          <p>Maintain train schedules, fare structures by zone/class, seat availability quotas, and view passenger payment logs.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-admin-add-train">➕ Add New Train Schedule</button>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="admin-tab-nav">
+        <button class="admin-tab-btn active" data-atab="admin-trains">1. Train Fleet & Class Quotas</button>
+        <button class="admin-tab-btn" data-atab="admin-fares">2. Zone Fare Rules</button>
+        <button class="admin-tab-btn" data-atab="admin-payments">3. Payment Details & Admin Log</button>
+      </div>
+
+      <!-- Sub-pane 1: Trains -->
+      <div id="admin-trains" class="admin-pane active">
+        <div class="table-card">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Train No</th>
+                <th>Train Name</th>
+                <th>Zone</th>
+                <th>Route (From &rarr; Via &rarr; To)</th>
+                <th>Departure / Arrival</th>
+                <th>Class Availability (1A/2A/3A/SL/CC)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-trains-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-pane 2: Zone Fares -->
+      <div id="admin-fares" class="admin-pane">
+        <div class="table-card">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Railway Zone</th>
+                <th>Class 1A (AC First)</th>
+                <th>Class 2A (AC 2-Tier)</th>
+                <th>Class 3A (AC 3-Tier)</th>
+                <th>Class SL (Sleeper)</th>
+                <th>Class CC (Chair Car)</th>
+              </tr>
+            </thead>
+            <tbody id="admin-fares-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-pane 3: Payments Sent to Admin -->
+      <div id="admin-payments" class="admin-pane">
+        <div class="table-card">
+          <div class="card-header-bar">
+            <h4>Payment Records Sent to System Administrator</h4>
+            <span class="badge badge-success">Audited Ledger</span>
+          </div>
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Txn ID</th>
+                <th>PNR</th>
+                <th>Passenger Email</th>
+                <th>Payment Mode</th>
+                <th>Total Fare</th>
+                <th>Date & Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-payments-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- Modal: Book Ticket & Select Class -->
+  <div id="modal-book-train" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="close-btn" onclick="closeModal('modal-book-train')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">🎟️</span>
+        <h3 id="modal-train-title">Train Reservation Form</h3>
+        <p id="modal-train-subtitle">Chennai Central (MAS) → KSR Bengaluru (SBC)</p>
+      </div>
+
+      <div class="train-summary-strip" id="modal-booking-summary">
+        <!-- Rendered by JS -->
+      </div>
+
+      <form id="train-passenger-booking-form">
+        <input type="hidden" id="book-train-id">
+        <input type="hidden" id="book-chosen-class">
+
+        <h4>1. Passenger Information</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pass-name">Passenger 1 Full Name</label>
+            <input type="text" id="pass-name" required placeholder="e.g. Aathi Vignesh">
+          </div>
+          <div class="form-group">
+            <label for="pass-age">Age</label>
+            <input type="number" id="pass-age" min="1" max="110" value="21" required>
+          </div>
+          <div class="form-group">
+            <label for="pass-gender">Gender</label>
+            <select id="pass-gender">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pass-berth">Berth Preference</label>
+            <select id="pass-berth">
+              <option value="Lower">Lower Berth</option>
+              <option value="Middle">Middle Berth</option>
+              <option value="Upper">Upper Berth</option>
+              <option value="Side Lower">Side Lower</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pass-contact-email">Email Address (for E-Ticket)</label>
+            <input type="email" id="pass-contact-email" required placeholder="passenger@example.com">
+          </div>
+          <div class="form-group">
+            <label for="pass-contact-phone">Mobile Number</label>
+            <input type="tel" id="pass-contact-phone" required placeholder="+91 9876543210">
+          </div>
+        </div>
+
+        <h4 class="mt-3">2. Payment Method (Online / Offline Mode)</h4>
+        <div class="payment-selection-grid">
+          <label class="pay-card">
+            <input type="radio" name="rail-pay-mode" value="Online - UPI / Card" checked>
+            <div>
+              <strong>Online Payment Gateway</strong>
+              <p>Instant UPI, Debit/Credit Card or Net Banking</p>
+            </div>
+          </label>
+          <label class="pay-card">
+            <input type="radio" name="rail-pay-mode" value="Offline - Cash at PRS Counter">
+            <div>
+              <strong>Offline Mode (PRS Counter)</strong>
+              <p>Pay cash and collect physical ticket at station within 24 hrs</p>
+            </div>
+          </label>
+        </div>
+
+        <div class="modal-actions mt-4">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modal-book-train')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-confirm-rail-booking">Confirm Reservation & Issue PNR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Login -->
+  <div id="modal-login" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-login')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">🔐</span>
+        <h3>Railway User Login</h3>
+        <p>Log in with valid credentials to reserve train tickets.</p>
+      </div>
+      <form id="form-login">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="passenger@rail.gov.in or admin@rail.gov.in">
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Password</label>
+          <input type="password" id="login-pass" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Log In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Register -->
+  <div id="modal-register" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-register')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">📝</span>
+        <h3>New Passenger Registration</h3>
+        <p>Create an account to book train tickets and save passenger lists.</p>
+      </div>
+      <form id="form-register">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="e.g. Aathi Vignesh">
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" required placeholder="passenger@example.com">
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Mobile Number</label>
+          <input type="tel" id="reg-phone" required placeholder="+91 9876543210">
+        </div>
+        <div class="form-group">
+          <label for="reg-pass">Password</label>
+          <input type="password" id="reg-pass" required minlength="6" placeholder="At least 6 characters">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Add / Edit Train -->
+  <div id="modal-admin-train-form" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="close-btn" onclick="closeModal('modal-admin-train-form')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">🚆</span>
+        <h3 id="admin-train-form-title">Add New Train Schedule</h3>
+        <p>Enter train number, route, via stations, and class quotas.</p>
+      </div>
+      <form id="form-save-train">
+        <input type="hidden" id="edit-train-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tr-in-no">Train Number</label>
+            <input type="text" id="tr-in-no" required placeholder="e.g. 12675">
+          </div>
+          <div class="form-group">
+            <label for="tr-in-name">Train Name</label>
+            <input type="text" id="tr-in-name" required placeholder="e.g. Kovai Superfast Express">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tr-in-zone">Railway Zone</label>
+            <select id="tr-in-zone">
+              <option value="Southern Railway (SR)">Southern Railway (SR)</option>
+              <option value="South Western Railway (SWR)">South Western Railway (SWR)</option>
+              <option value="Northern Railway (NR)">Northern Railway (NR)</option>
+              <option value="South Central Railway (SCR)">South Central Railway (SCR)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tr-in-origin">Origin Station Code</label>
+            <input type="text" id="tr-in-origin" required placeholder="MAS">
+          </div>
+          <div class="form-group">
+            <label for="tr-in-dest">Destination Station Code</label>
+            <input type="text" id="tr-in-dest" required placeholder="SBC">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tr-in-via">Via Details (Intermediate Stations)</label>
+          <input type="text" id="tr-in-via" required placeholder="e.g. Arakkonam, Katpadi, Jolarpettai, Bangarapet">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tr-in-deptime">Departure Time</label>
+            <input type="time" id="tr-in-deptime" required value="06:10">
+          </div>
+          <div class="form-group">
+            <label for="tr-in-arrtime">Arrival Time</label>
+            <input type="time" id="tr-in-arrtime" required value="11:30">
+          </div>
+        </div>
+
+        <h4>Class Seat Quotas</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>1A Quota</label>
+            <input type="number" id="tr-in-1a" min="0" value="10">
+          </div>
+          <div class="form-group">
+            <label>2A Quota</label>
+            <input type="number" id="tr-in-2a" min="0" value="24">
+          </div>
+          <div class="form-group">
+            <label>3A Quota</label>
+            <input type="number" id="tr-in-3a" min="0" value="64">
+          </div>
+          <div class="form-group">
+            <label>SL Quota</label>
+            <input type="number" id="tr-in-sl" min="0" value="120">
+          </div>
+          <div class="form-group">
+            <label>CC Quota</label>
+            <input type="number" id="tr-in-cc" min="0" value="48">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block mt-3">Save Train Schedule</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Print E-Ticket -->
+  <div id="modal-rail-ticket-view" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="close-btn" onclick="closeModal('modal-rail-ticket-view')">&times;</button>
+      <div id="rail-ticket-printable-content">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>&copy; 2026 National Railway Information Systems &bull; Internet Programming Lab Experiment 4 &bull; Built with pure HTML, CSS & Vanilla JS</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

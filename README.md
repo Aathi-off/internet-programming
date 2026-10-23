@@ -1,0 +1,47 @@
+# Internet Programming Lab Experiments (1 to 5)
+
+Complete autonomous college laboratory solutions for the first 5 experiments in **Internet Programming**, developed exclusively using **HTML5, CSS3, and Vanilla JavaScript (ES6)** with persistent client-side storage via `localStorage`.
+
+---
+
+## 🚀 Live Lab Experiments Index
+
+| Exp # | Experiment Title | Directory | Key Features |
+| :---: | :--- | :--- | :--- |
+| **1** | **Library Management System** | [`lab experiments/Experiment_1_Library_Management/`](./lab%20experiments/Experiment_1_Library_Management/) | Book catalog search, student borrow history, fine calculation (₹5/day), year & semester-wise study material downloads, Librarian admin dashboard. |
+| **2** | **Hotel Room Booking System** | [`lab experiments/Experiment_2_Hotel_Room_Booking/`](./lab%20experiments/Experiment_2_Hotel_Room_Booking/) | Destination & date availability search, 4 signature room types, simulated payment gateway, strict **3-day arrival cancellation & modification policy**, guest reviews, and admin static page editor. |
+| **3** | **Bus Ticket Booking System** | [`lab experiments/Experiment_3_Bus_Ticket_Booking/`](./lab%20experiments/Experiment_3_Bus_Ticket_Booking/) | Route search, **interactive 32-seat visual cabin selection matrix**, user ticket cancellation, passenger reviews, news alerts, and executive occupancy/revenue reports. |
+| **4** | **Train Reservation System** | [`lab experiments/Experiment_4_Train_Reservation/`](./lab%20experiments/Experiment_4_Train_Reservation/) | Intermediate via-station details, multi-class bookings (1A, 2A, 3A, SL, CC), **10-digit PNR engine**, **PNR status check (CNF/RAC/WL)**, refund percentage rules, and admin payment ledger. |
+| **5** | **Flight Reservation System** | [`lab experiments/Experiment_5_Flight_Reservation/`](./lab%20experiments/Experiment_5_Flight_Reservation/) | Domestic & international route search, **6-abreast aircraft fuselage seat map**, simulated payment, printable boarding pass, PNR status check, cancellation, and passenger manifest reports. |
+
+---
+
+## 🛠️ Technology Stack
+* **Markup:** Semantic HTML5
+* **Styling:** Pure Vanilla CSS3 (Custom design tokens, responsive CSS grid & flexbox, glassmorphism, badge pills)
+* **Scripting:** Pure Vanilla JavaScript (ES6 modules, DOM events, dynamic rendering)
+* **Data Persistence:** Browser `localStorage` (No external database, No backend server required)
+* **Dependencies:** Zero external frameworks or libraries (Works standalone offline in any browser)
+
+---
+
+## 🖥️ How to Run
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/Aathi-off/internet-programming.git
+   ```
+2. Navigate to the repository folder:
+   ```bash
+   cd internet-programming
+   ```
+3. Open the **Master Portal** directly in any web browser:
+   * Double click [`lab experiments/index.html`](./lab%20experiments/index.html)
+   * Or open each individual experiment folder and double click its `index.html`.
+
+---
+
+## 🔑 Demo Login Credentials
+Every experiment includes a quick demo bar at the top with pre-filled test accounts:
+* **Student / Passenger / Guest:** `student@college.edu` / `passenger@bus.com` (Password: `student123` / `pass123` / `rail123` / `fly123`)
+* **Administrator / Librarian:** `admin@college.edu` / `admin@hotel.com` (Password: `admin123`)
+* **Reset Data:** Click the **"Reset Sample Data"** chip button in the top banner anytime to restore default demo records.

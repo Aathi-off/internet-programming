@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Feedback Form</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+        <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
+        <h1>Feedback Form</h1>
+
+        <form>
+
+            <label>Name:</label><br>
+            <input type="text" name="name"><br>
+
+            <label>Age:</label><br>
+            <input type="number" name="age"><br>
+
+            <label>Date:</label><br>
+            <input type="date" name="date"><br>
+
+            <label>Rating:</label><br>
+            <input type="radio" name="r" value="good"> Good
+            <input type="radio" name="r" value="average"> Average
+            <input type="radio" name="r" value="poor"> Poor
+            <br><br>
+
+            <label>What did you like?</label><br>
+            <input type="checkbox" name="liked" value="design"> Design
+            <input type="checkbox" name="liked" value="content"> Content
+            <input type="checkbox" name="liked" value="navigation"> Navigation
+            <br><br>
+
+            <label>Comments:</label><br>
+            <textarea name="comments" rows="5" cols="30"></textarea>
+            <br><br>
+
+            <input type="submit" value="Send">
+            <input type="reset" value="Clear">
+
+        </form>
+    </div>
+
+</body>
+
+</html>

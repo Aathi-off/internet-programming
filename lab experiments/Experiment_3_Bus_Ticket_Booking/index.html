@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 3 - ExpressRide Online Bus Ticket Booking System</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Demo Bar -->
+  <div class="demo-bar">
+    <div class="container demo-flex">
+      <span>💡 <strong>Quick Demo Credentials:</strong> Passenger: <code>passenger@bus.com / pass123</code> | Admin: <code>admin@bus.com / admin123</code></span>
+      <div class="demo-actions">
+        <button class="chip" onclick="quickLogin('passenger')">Login as Passenger</button>
+        <button class="chip" onclick="quickLogin('admin')">Login as Bus Admin</button>
+        <button class="chip chip-danger" onclick="resetToSampleData()">Reset Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="container header-flex">
+      <div class="brand">
+        <span class="brand-icon">🚌</span>
+        <div class="brand-title">
+          <h1>ExpressRide Interstate Bus Lines</h1>
+          <p>Internet Programming Lab &bull; Experiment 3</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-item active" data-tab="search">Search & Book</button>
+        <button class="nav-item" data-tab="news">News & Alerts</button>
+        <button class="nav-item" data-tab="comments">Bus Reviews</button>
+        <button class="nav-item user-only hidden" data-tab="my-tickets">My Tickets</button>
+        <button class="nav-item user-only hidden" data-tab="account-security">Security & Password</button>
+        <button class="nav-item admin-only hidden" data-tab="admin-panel">Admin Dashboard</button>
+      </nav>
+
+      <div class="auth-section">
+        <div id="logged-out-box">
+          <button class="btn btn-outline" id="btn-open-login">Login</button>
+          <button class="btn btn-primary" id="btn-open-register">Register</button>
+        </div>
+        <div id="logged-in-box" class="user-pill hidden">
+          <span class="user-avatar" id="avatar-char">P</span>
+          <div class="user-details">
+            <span class="uname" id="display-user-name">Passenger</span>
+            <span class="urole" id="display-user-role">Passenger</span>
+          </div>
+          <button class="btn btn-sm btn-logout" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Body Content -->
+  <main class="container main-container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: SEARCH & BOOK BUSES -->
+    <section id="tab-search" class="page-view active">
+      <div class="search-hero">
+        <div class="hero-text">
+          <span class="tag-badge">Guaranteed Seat Reservation</span>
+          <h2>Travel Safely Across 50+ Cities</h2>
+          <p>Real-time seat selection, luxury Volvo coaches, sleeper comfort, and instant digital tickets.</p>
+        </div>
+
+        <div class="bus-search-card">
+          <form id="bus-search-form">
+            <div class="search-inputs-grid">
+              <div class="input-field">
+                <label for="search-from">From (Origin)</label>
+                <select id="search-from" required>
+                  <option value="Chennai" selected>Chennai (CMBT / Koyambedu)</option>
+                  <option value="Bangalore">Bangalore (Majestic / Shantinagar)</option>
+                  <option value="Hyderabad">Hyderabad (MGBS / Gachibowli)</option>
+                  <option value="Coimbatore">Coimbatore (Gandhipuram)</option>
+                  <option value="Madurai">Madurai (Mattuthavani)</option>
+                </select>
+              </div>
+
+              <div class="input-field">
+                <label for="search-to">To (Destination)</label>
+                <select id="search-to" required>
+                  <option value="Bangalore" selected>Bangalore (Majestic / Shantinagar)</option>
+                  <option value="Chennai">Chennai (CMBT / Koyambedu)</option>
+                  <option value="Hyderabad">Hyderabad (MGBS / Gachibowli)</option>
+                  <option value="Coimbatore">Coimbatore (Gandhipuram)</option>
+                  <option value="Madurai">Madurai (Mattuthavani)</option>
+                </select>
+              </div>
+
+              <div class="input-field">
+                <label for="search-date">Date of Journey</label>
+                <input type="date" id="search-date" required>
+              </div>
+
+              <div class="input-field">
+                <label for="search-category">Bus Category</label>
+                <select id="search-category">
+                  <option value="all">All Categories</option>
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-search-bus">🔍 Search Available Buses</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Bus Results List -->
+      <div class="results-header">
+        <div>
+          <h3 id="search-results-heading">Available Schedules</h3>
+          <p class="subtitle" id="search-route-summary">Showing scheduled routes between Chennai and Bangalore.</p>
+        </div>
+      </div>
+
+      <div class="bus-cards-list" id="bus-results-container">
+        <!-- Dynamically rendered bus cards -->
+      </div>
+    </section>
+
+    <!-- TAB 2: NEWS & ANNOUNCEMENTS -->
+    <section id="tab-news" class="page-view">
+      <div class="view-header">
+        <div>
+          <h2>Service News & Travel Advisories</h2>
+          <p>Official announcements, highway advisories, festive bus specials, and safety guidelines.</p>
+        </div>
+        <button class="btn btn-primary admin-only hidden" id="btn-add-news">➕ Post News Update</button>
+      </div>
+
+      <div class="news-list" id="news-container">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: BUS REVIEWS & COMMENTS -->
+    <section id="tab-comments" class="page-view">
+      <div class="view-header">
+        <div>
+          <h2>Passenger Comments & Bus Reviews</h2>
+          <p>Read passenger feedback on bus punctuality, AC cooling, cleanliness, and driver driving quality.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-add-comment">✍️ Post Comment</button>
+      </div>
+
+      <div class="comments-list" id="comments-container">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 4: MY TICKETS (Passenger Only) -->
+    <section id="tab-my-tickets" class="page-view">
+      <div class="view-header">
+        <div>
+          <h2>My Booked Bus Tickets</h2>
+          <p>Review booking confirmations, view printable e-tickets, or cancel a ticket.</p>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Ticket PNR</th>
+              <th>Bus Service</th>
+              <th>Route</th>
+              <th>Journey Date & Time</th>
+              <th>Seats Booked</th>
+              <th>Passengers</th>
+              <th>Fare Paid</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="user-tickets-tbody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: SECURITY & CHANGE PASSWORD -->
+    <section id="tab-account-security" class="page-view">
+      <div class="security-card">
+        <h3>Change Account Password</h3>
+        <p class="subtitle">Keep your ExpressRide booking account secure.</p>
+        <form id="change-password-form" class="mt-3">
+          <div class="form-group">
+            <label for="old-pass">Current Password</label>
+            <input type="password" id="old-pass" required placeholder="Enter current password">
+          </div>
+          <div class="form-group">
+            <label for="new-pass">New Password</label>
+            <input type="password" id="new-pass" required minlength="6" placeholder="At least 6 characters">
+          </div>
+          <div class="form-group">
+            <label for="confirm-pass">Confirm New Password</label>
+            <input type="password" id="confirm-pass" required minlength="6" placeholder="Repeat new password">
+          </div>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 6: ADMIN DASHBOARD -->
+    <section id="tab-admin-panel" class="page-view">
+      <div class="view-header">
+        <div>
+          <h2>ExpressRide Administrator Control Centre</h2>
+          <p>Maintain bus routes, categories, registered users, news announcements, and generate financial reports.</p>
+        </div>
+        <div class="admin-top-actions">
+          <button class="btn btn-primary" id="btn-admin-add-bus">➕ Add New Bus</button>
+          <button class="btn btn-outline" id="btn-admin-add-category">🏷️ New Bus Category</button>
+        </div>
+      </div>
+
+      <!-- Admin Tab Navigation -->
+      <div class="subtabs-bar">
+        <button class="subtab-btn active" data-sub="admin-buses">1. Buses Fleet</button>
+        <button class="subtab-btn" data-sub="admin-categories">2. Bus Categories</button>
+        <button class="subtab-btn" data-sub="admin-users">3. Registered Users</button>
+        <button class="subtab-btn" data-sub="admin-reports">4. Report Generation</button>
+      </div>
+
+      <!-- Subtab 1: Bus Fleet Management -->
+      <div id="admin-buses" class="admin-subview active">
+        <div class="table-card">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Bus No</th>
+                <th>Bus Name & Type</th>
+                <th>Category</th>
+                <th>Route (From &rarr; To)</th>
+                <th>Departure / Arrival</th>
+                <th>Seats (Avail/Total)</th>
+                <th>Fare (₹)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-buses-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Subtab 2: Categories -->
+      <div id="admin-categories" class="admin-subview">
+        <div class="categories-grid" id="admin-categories-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Subtab 3: Registered Users -->
+      <div id="admin-users" class="admin-subview">
+        <div class="table-card">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Full Name</th>
+                <th>Email Address</th>
+                <th>Phone Number</th>
+                <th>Role</th>
+                <th>Registered Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Subtab 4: Report Generation -->
+      <div id="admin-reports" class="admin-subview">
+        <div class="report-box">
+          <div class="report-header-bar">
+            <div>
+              <h3>ExpressRide Executive Operations Report</h3>
+              <p class="subtitle" id="report-timestamp">Generated on 2026-10-23 &bull; Real-time system analytics</p>
+            </div>
+            <button class="btn btn-outline" onclick="window.print()">🖨️ Print / Save PDF</button>
+          </div>
+
+          <div class="stats-overview-grid mt-3">
+            <div class="metric-card">
+              <span class="metric-val" id="rep-total-buses">0</span>
+              <span class="metric-label">Active Buses in Fleet</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-val" id="rep-total-bookings">0</span>
+              <span class="metric-label">Total Confirmed Tickets</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-val" id="rep-total-revenue">₹0</span>
+              <span class="metric-label">Total Fare Revenue</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-val" id="rep-avg-occupancy">0%</span>
+              <span class="metric-label">Average Seat Occupancy</span>
+            </div>
+          </div>
+
+          <h4 class="mt-4">Route Performance Summary</h4>
+          <div class="table-card mt-2">
+            <table class="styled-table">
+              <thead>
+                <tr>
+                  <th>Route Sector</th>
+                  <th>Operated Buses</th>
+                  <th>Seats Reserved</th>
+                  <th>Total Route Revenue</th>
+                  <th>Occupancy Rate</th>
+                </tr>
+              </thead>
+              <tbody id="report-route-tbody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- Modal: Interactive Seat Layout & Passenger Details -->
+  <div id="modal-select-seat" class="modal hidden">
+    <div class="modal-card modal-xl">
+      <button class="close-btn" onclick="closeModal('modal-select-seat')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">💺</span>
+        <h3 id="seat-modal-bus-name">Select Seats - Volvo Multi-Axle</h3>
+        <p id="seat-modal-bus-route">Chennai &rarr; Bangalore &bull; Departure: 21:30</p>
+      </div>
+
+      <div class="seat-booking-layout">
+        <!-- Left: Interactive Visual Seat Bus Grid -->
+        <div class="bus-interior-box">
+          <div class="driver-cabin">
+            <span>🚪 Front Door</span>
+            <span class="driver-wheel">🚌 Driver Cabin</span>
+          </div>
+
+          <div class="seat-legend">
+            <span class="legend-item"><span class="box-sample avail"></span> Available</span>
+            <span class="legend-item"><span class="box-sample selected"></span> Selected</span>
+            <span class="legend-item"><span class="box-sample booked"></span> Booked</span>
+          </div>
+
+          <!-- Seat Grid Container -->
+          <div class="seats-matrix" id="interactive-seats-matrix">
+            <!-- Dynamically generated seats -->
+          </div>
+        </div>
+
+        <!-- Right: Passenger Form & Fare Summary -->
+        <div class="seat-booking-details">
+          <h4>Reservation Summary</h4>
+          <div class="fare-calc-card">
+            <div class="fare-row">
+              <span>Selected Seats:</span>
+              <strong id="selected-seats-label">None selected</strong>
+            </div>
+            <div class="fare-row">
+              <span>Ticket Fare per Seat:</span>
+              <strong id="per-seat-fare-label">₹850</strong>
+            </div>
+            <div class="fare-row total">
+              <span>Total Payable Amount:</span>
+              <strong id="total-fare-label">₹0</strong>
+            </div>
+          </div>
+
+          <form id="bus-passenger-booking-form" class="mt-3">
+            <div class="form-group">
+              <label for="pass-name">Passenger Full Name</label>
+              <input type="text" id="pass-name" required placeholder="e.g. Aathi Vignesh">
+            </div>
+            <div class="form-group">
+              <label for="pass-phone">Contact Mobile Number</label>
+              <input type="tel" id="pass-phone" required placeholder="+91 9876543210">
+            </div>
+            <div class="form-group">
+              <label for="pass-email">Ticket Email Address</label>
+              <input type="email" id="pass-email" required placeholder="passenger@example.com">
+            </div>
+            <div class="form-group">
+              <label for="pass-boarding">Boarding Point</label>
+              <select id="pass-boarding">
+                <option value="Koyambedu Omni Bus Stand">Koyambedu Omni Bus Stand (Main)</option>
+                <option value="Guindy Kathipara Junction">Guindy Kathipara Junction</option>
+                <option value="Tambaram MEPZ Gate">Tambaram MEPZ Gate</option>
+                <option value="Perungalathur Bus Stop">Perungalathur Bus Stop</option>
+              </select>
+            </div>
+
+            <!-- Simulated Payment Method -->
+            <div class="payment-method-strip">
+              <label><input type="radio" name="bus-pay-method" value="UPI" checked> UPI (GPay/Paytm)</label>
+              <label><input type="radio" name="bus-pay-method" value="Card"> Debit/Credit Card</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block mt-3" id="btn-pay-bus-ticket" disabled>
+              💳 Pay & Confirm Seat(s)
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Login -->
+  <div id="modal-login" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-login')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">🔐</span>
+        <h3>ExpressRide Member Login</h3>
+        <p>Access your bus bookings and manage tickets.</p>
+      </div>
+      <form id="form-login">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="passenger@bus.com or admin@bus.com">
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Password</label>
+          <input type="password" id="login-pass" required placeholder="••••••••">
+        </div>
+        <div style="display: flex; justify-content: flex-end; margin-top: 0.25rem;">
+          <a href="javascript:void(0)" onclick="openForgotPasswordModal()" style="font-size: 0.8rem; color: #0284c7;">Forgot Password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Forgot Password -->
+  <div id="modal-forgot-password" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-forgot-password')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">❓</span>
+        <h3>Forgot Password Assistance</h3>
+        <p>Enter your registered email address to reset password.</p>
+      </div>
+      <form id="form-forgot-password">
+        <div class="form-group">
+          <label for="forgot-email">Registered Email Address</label>
+          <input type="email" id="forgot-email" required placeholder="passenger@bus.com">
+        </div>
+        <div class="form-group">
+          <label for="forgot-new-pass">Set New Password</label>
+          <input type="password" id="forgot-new-pass" required minlength="6" placeholder="Enter new password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Reset My Password</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Register -->
+  <div id="modal-register" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-register')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">📝</span>
+        <h3>Register New Account</h3>
+        <p>Create an ExpressRide account for fast bus reservations.</p>
+      </div>
+      <form id="form-register">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="e.g. Aathi Vignesh">
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" required placeholder="passenger@example.com">
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Mobile Phone</label>
+          <input type="tel" id="reg-phone" required placeholder="+91 9876543210">
+        </div>
+        <div class="form-group">
+          <label for="reg-pass">Password</label>
+          <input type="password" id="reg-pass" required minlength="6" placeholder="At least 6 characters">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Add / Edit Bus -->
+  <div id="modal-bus-form" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="close-btn" onclick="closeModal('modal-bus-form')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">🚌</span>
+        <h3 id="bus-form-title">Add New Bus Route</h3>
+        <p>Enter schedule, fleet category, fare, and seat capacity details.</p>
+      </div>
+      <form id="form-save-bus">
+        <input type="hidden" id="edit-bus-id">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="bus-in-number">Bus Registration / Line No</label>
+            <input type="text" id="bus-in-number" required placeholder="e.g. TN-01-EXP-5501">
+          </div>
+          <div class="form-group">
+            <label for="bus-in-name">Bus Service Name</label>
+            <input type="text" id="bus-in-name" required placeholder="e.g. Horizon Multi-Axle Gold">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="bus-in-category">Bus Category</label>
+            <select id="bus-in-category" required>
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bus-in-seats">Total Seats Capacity</label>
+            <input type="number" id="bus-in-seats" min="12" max="60" value="32" required>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="bus-in-origin">From (Origin)</label>
+            <input type="text" id="bus-in-origin" required placeholder="e.g. Chennai">
+          </div>
+          <div class="form-group">
+            <label for="bus-in-dest">To (Destination)</label>
+            <input type="text" id="bus-in-dest" required placeholder="e.g. Bangalore">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="bus-in-deptime">Departure Time</label>
+            <input type="time" id="bus-in-deptime" required value="21:30">
+          </div>
+          <div class="form-group">
+            <label for="bus-in-arrtime">Arrival Time</label>
+            <input type="time" id="bus-in-arrtime" required value="05:30">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="bus-in-fare">Fare Per Seat (₹)</label>
+            <input type="number" id="bus-in-fare" min="100" required value="850">
+          </div>
+          <div class="form-group">
+            <label for="bus-in-rating">Fleet Rating (1 to 5)</label>
+            <input type="number" id="bus-in-rating" min="1" max="5" step="0.1" value="4.8">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bus-in-desc">Bus Features & Amenities</label>
+          <input type="text" id="bus-in-desc" placeholder="e.g. AC, Sleeper, Charging Port, Water Bottle, Live GPS">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block mt-3">Save Bus Schedule</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Add Category -->
+  <div id="modal-category-form" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-category-form')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">🏷️</span>
+        <h3>Add New Bus Category</h3>
+        <p>Define coach types like Volvo, Sleeper Coach, AC Seater, etc.</p>
+      </div>
+      <form id="form-save-category">
+        <div class="form-group">
+          <label for="cat-in-name">Category Name</label>
+          <input type="text" id="cat-in-name" required placeholder="e.g. Volvo Multi-Axle B11R">
+        </div>
+        <div class="form-group">
+          <label for="cat-in-type">Seat Type Configuration</label>
+          <select id="cat-in-type">
+            <option value="Sleeper">Luxury AC Sleeper (2+1)</option>
+            <option value="Semi-Sleeper">AC Semi-Sleeper Recliner (2+2)</option>
+            <option value="Seater">Push-back Seater (2+2)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cat-in-desc">Category Description</label>
+          <textarea id="cat-in-desc" rows="3" required placeholder="Ultra-smooth air suspension, individual charging docks and reading lights..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Add Category</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Post Comment -->
+  <div id="modal-comment-form" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-comment-form')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">✍️</span>
+        <h3>Post Bus Comment / Review</h3>
+        <p>Share your trip experience for fellow travelers.</p>
+      </div>
+      <form id="form-post-comment">
+        <div class="form-group">
+          <label for="comm-bus-select">Select Bus Service</label>
+          <select id="comm-bus-select" required>
+            <!-- Populated by JS -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="comm-author">Your Name</label>
+          <input type="text" id="comm-author" required placeholder="e.g. Aathi Vignesh">
+        </div>
+        <div class="form-group">
+          <label for="comm-rating">Rating</label>
+          <select id="comm-rating">
+            <option value="5">⭐⭐⭐⭐⭐ Excellent (5/5)</option>
+            <option value="4">⭐⭐⭐⭐ Very Good (4/5)</option>
+            <option value="3">⭐⭐⭐ Average (3/5)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="comm-text">Comment & Experience</label>
+          <textarea id="comm-text" rows="3" required placeholder="Bus was on time at Koyambedu, clean blankets provided..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Submit Review</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Add News -->
+  <div id="modal-news-form" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-news-form')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">📢</span>
+        <h3>Publish Service News / Alert</h3>
+        <p>Inform passengers about holiday specials or route updates.</p>
+      </div>
+      <form id="form-save-news">
+        <div class="form-group">
+          <label for="news-in-title">Headline / Title</label>
+          <input type="text" id="news-in-title" required placeholder="e.g. Special Festival Night Buses Added">
+        </div>
+        <div class="form-group">
+          <label for="news-in-tag">Category / Tag</label>
+          <select id="news-in-tag">
+            <option value="Festival Special">Festival Special</option>
+            <option value="Route Advisory">Route Advisory</option>
+            <option value="Offer / Discount">Offer / Discount</option>
+            <option value="Safety Notice">Safety Notice</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="news-in-body">News Content Details</label>
+          <textarea id="news-in-body" rows="4" required placeholder="Enter complete announcement details..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Publish News</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: View Printable Ticket -->
+  <div id="modal-ticket-view" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="close-btn" onclick="closeModal('modal-ticket-view')">&times;</button>
+      <div id="ticket-printable-content">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bus-footer">
+    <p>&copy; 2026 ExpressRide Interstate Bus Lines &bull; Internet Programming Lab Experiment 3 &bull; HTML, CSS & JavaScript</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

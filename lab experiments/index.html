@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Internet Programming Lab Experiments Portal (1 - 5)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --navy: #0f172a;
+      --card-bg: #ffffff;
+      --bg: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2.5rem 1.5rem;
+    }
+    .wrapper { max-width: 1200px; margin: 0 auto; }
+    header.portal-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 3rem 2rem;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+    }
+    .portal-header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .portal-header p {
+      color: #bfdbfe;
+      font-size: 1.1rem;
+      max-width: 750px;
+      margin: 0 auto 1.5rem;
+    }
+    .tech-stack-badges {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .tech-pill {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2rem;
+    }
+    .project-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .project-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .exp-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #2563eb;
+    }
+    .exp-icon {
+      font-size: 2.2rem;
+    }
+    .project-card h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.4rem;
+      color: var(--navy);
+      margin-bottom: 0.5rem;
+    }
+    .project-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.25rem;
+      flex: 1;
+    }
+    .features-list {
+      list-style: none;
+      font-size: 0.85rem;
+      margin-bottom: 1.5rem;
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .features-list li {
+      margin-bottom: 0.4rem;
+      color: #334155;
+    }
+    .features-list li strong { color: var(--navy); }
+    .card-footer {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .launch-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+    .launch-btn:hover { background: #1d4ed8; }
+    footer {
+      text-align: center;
+      margin-top: 3.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header class="portal-header">
+      <h1>Internet Programming Lab Experiments Portal</h1>
+      <p>Autonomous College Curriculum &bull; Complete Experiments 1 to 5 built exclusively with pure HTML, CSS, and Vanilla JavaScript.</p>
+      <div class="tech-stack-badges">
+        <span class="tech-pill">🌐 Pure HTML5</span>
+        <span class="tech-pill">🎨 Vanilla Modern CSS</span>
+        <span class="tech-pill">⚡ Native JavaScript (ES6)</span>
+        <span class="tech-pill">💾 LocalStorage Persistence</span>
+        <span class="tech-pill">🚫 Zero Backend / Zero External Frameworks</span>
+      </div>
+    </header>
+
+    <div class="projects-grid">
+      <!-- Exp 1 -->
+      <div class="project-card">
+        <div>
+          <div class="card-top">
+            <span class="exp-badge">Experiment 1</span>
+            <span class="exp-icon">📚</span>
+          </div>
+          <h2>Library Management System</h2>
+          <p>Complete college library management system with book catalog search, student borrow history, automated fine calculation (₹5/day), year & semester-wise study material downloads, and librarian admin console.</p>
+          <ul class="features-list">
+            <li><strong>Librarian Admin:</strong> Add/Edit/Delete books, Issue books, Mark returns, Fine policy, Materials upload</li>
+            <li><strong>Student:</strong> Search catalog, Book details modal, Borrow books, Check & pay fines, Download notes</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="launch-btn" href="./Experiment_1_Library_Management/index.html">🚀 Launch Experiment 1</a>
+        </div>
+      </div>
+
+      <!-- Exp 2 -->
+      <div class="project-card">
+        <div>
+          <div class="card-top">
+            <span class="exp-badge">Experiment 2</span>
+            <span class="exp-icon">🏨</span>
+          </div>
+          <h2>Hotel Room Booking System</h2>
+          <p>Luxury resort reservation portal featuring destination search, live room availability for 4 signature room types, simulated payment gateway, and strict 3-day arrival modification & cancellation policy.</p>
+          <ul class="features-list">
+            <li><strong>Guest:</strong> Live search & booking, 3-day modification/cancellation rule, guest reviews, profile editing</li>
+            <li><strong>Admin:</strong> Control prices & quantities for all 4 room types, cancel bookings, edit static pages (About Us, FAQ, Guide, Privacy)</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="launch-btn" href="./Experiment_2_Hotel_Room_Booking/index.html">🚀 Launch Experiment 2</a>
+        </div>
+      </div>
+
+      <!-- Exp 3 -->
+      <div class="project-card">
+        <div>
+          <div class="card-top">
+            <span class="exp-badge">Experiment 3</span>
+            <span class="exp-icon">🚌</span>
+          </div>
+          <h2>Bus Ticket Booking System</h2>
+          <p>Interstate bus ticketing platform featuring an interactive visual 32-seat selection cabin grid, passenger details, simulated payment, user ticket cancellation, passenger comments, news advisories, and admin reports.</p>
+          <ul class="features-list">
+            <li><strong>Passenger:</strong> Route search, click-to-pick seat map, simulated payment, cancel ticket, write bus reviews</li>
+            <li><strong>Admin:</strong> Fleet schedule CRUD, manage bus categories (Volvo, Sleeper, Seater), news alerts, report generation</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="launch-btn" href="./Experiment_3_Bus_Ticket_Booking/index.html">🚀 Launch Experiment 3</a>
+        </div>
+      </div>
+
+      <!-- Exp 4 -->
+      <div class="project-card">
+        <div>
+          <div class="card-top">
+            <span class="exp-badge">Experiment 4</span>
+            <span class="exp-icon">🚆</span>
+          </div>
+          <h2>Train Reservation System</h2>
+          <p>National Railway IRCTC engine simulator featuring route & via-details, multi-class bookings (1A, 2A, 3A, SL, CC), 10-digit PNR engine, real-time PNR Status Enquiry, official refund rules, and admin payment remittance.</p>
+          <ul class="features-list">
+            <li><strong>Passenger:</strong> Train search, class quotas, online/offline payment, PNR check (CNF/RAC/WL), cancel with refund rules</li>
+            <li><strong>Admin:</strong> Train fleet CRUD, zone-wise fare rules, audited payment transaction logs sent to admin</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="launch-btn" href="./Experiment_4_Train_Reservation/index.html">🚀 Launch Experiment 4</a>
+        </div>
+      </div>
+
+      <!-- Exp 5 -->
+      <div class="project-card">
+        <div>
+          <div class="card-top">
+            <span class="exp-badge">Experiment 5</span>
+            <span class="exp-icon">✈️</span>
+          </div>
+          <h2>Flight Reservation System</h2>
+          <p>Global Distribution System (GDS) flight reservation platform with domestic & international route search, 6-abreast aircraft fuselage seat map, passenger details, simulated payment, PNR lookup, cancellation, and admin load factor reports.</p>
+          <ul class="features-list">
+            <li><strong>Flyer:</strong> Origin/dest search, aircraft seat map, boarding pass printable view, status lookup, cancel ticket</li>
+            <li><strong>Admin:</strong> Add flight schedules, airline inventory management, passenger flight manifest, revenue reports</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <a class="launch-btn" href="./Experiment_5_Flight_Reservation/index.html">🚀 Launch Experiment 5</a>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>&copy; 2026 Internet Programming Lab Manual &bull; Experiments 1, 2, 3, 4, 5 &bull; Standalone Client-Side Architecture</p>
+    </footer>
+  </div>
+</body>
+</html>

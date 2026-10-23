@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Student Form</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="theme.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+        <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()">🌙 Dark Mode</button>
+        <h1>Student Registration</h1>
+
+        <form>
+
+            <label>Name:</label><br>
+            <input type="text" name="name"><br>
+
+            <label>Email:</label><br>
+            <input type="email" name="email"><br>
+
+            <label>Password:</label><br>
+            <input type="password" name="password"><br>
+
+            <label>Gender:</label><br>
+            <input type="radio" name="g" value="male"> Male
+            <input type="radio" name="g" value="female"> Female
+            <br><br>
+
+            <label>Department:</label><br>
+            <select name="department">
+                <option>CSE</option>
+                <option>IT</option>
+                <option>ECE</option>
+            </select>
+            <br><br>
+
+            <input type="submit" value="Submit">
+            <input type="reset" value="Reset">
+
+        </form>
+    </div>
+
+</body>
+
+</html>
