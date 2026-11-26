@@ -1,6 +1,6 @@
-# Internet Programming Lab Experiments (1 to 5)
+# Internet Programming Lab Experiments (1 to 10)
 
-Complete autonomous college laboratory solutions for the first 5 experiments in **Internet Programming**, developed exclusively using **HTML5, CSS3, and Vanilla JavaScript (ES6)** with persistent client-side storage via `localStorage`.
+Complete autonomous college laboratory solutions for Experiments 1 to 10 in **Internet Programming**, developed exclusively using **HTML5, CSS3, and Vanilla JavaScript (ES6)** with persistent client-side storage via `localStorage`.
 
 ---
 
@@ -13,6 +13,11 @@ Complete autonomous college laboratory solutions for the first 5 experiments in 
 | **3** | **Bus Ticket Booking System** | [`lab experiments/Experiment_3_Bus_Ticket_Booking/`](./lab%20experiments/Experiment_3_Bus_Ticket_Booking/) | Route search, **interactive 32-seat visual cabin selection matrix**, user ticket cancellation, passenger reviews, news alerts, and executive occupancy/revenue reports. |
 | **4** | **Train Reservation System** | [`lab experiments/Experiment_4_Train_Reservation/`](./lab%20experiments/Experiment_4_Train_Reservation/) | Intermediate via-station details, multi-class bookings (1A, 2A, 3A, SL, CC), **10-digit PNR engine**, **PNR status check (CNF/RAC/WL)**, refund percentage rules, and admin payment ledger. |
 | **5** | **Flight Reservation System** | [`lab experiments/Experiment_5_Flight_Reservation/`](./lab%20experiments/Experiment_5_Flight_Reservation/) | Domestic & international route search, **6-abreast aircraft fuselage seat map**, simulated payment, printable boarding pass, PNR status check, cancellation, and passenger manifest reports. |
+| **6** | **Online Cake Ordering System** | [`lab experiments/Experiment_6_Cake_Ordering/`](./lab%20experiments/Experiment_6_Cake_Ordering/) | Cake catalog filters (occasion, flavor, budget), weight & custom message options, shopping cart, saved shipping address, and 4-stage delivery tracking. |
+| **7** | **Beauty Parlour Booking System** | [`lab experiments/Experiment_7_Beauty_Parlour_Booking/`](./lab%20experiments/Experiment_7_Beauty_Parlour_Booking/) | Salon services & stylists showcase, interactive reservations calendar, slot lockout hours, simulated Stripe/PayPal payments, and SMS reminders. |
+| **8** | **MedCare Hospital Appointment** | [`lab experiments/Experiment_8_Hospital_Appointment_Booking/`](./lab%20experiments/Experiment_8_Hospital_Appointment_Booking/) | Doctor search by specialty & location, pre-visit check-in form, simulated hospital Google Map locator, doctor reviews, and admin statistics. |
+| **9** | **TechSavvy Gadget Store** | [`lab experiments/Experiment_9_TechSavvy_Gadget_Store/`](./lab%20experiments/Experiment_9_TechSavvy_Gadget_Store/) | Electronics catalog with category/subcategory filters, stock availability, wishlist, cart CRUD, checkout, and admin customer checkout viewer. |
+| **10** | **StyleHub Fashion Retailer** | [`lab experiments/Experiment_10_StyleHub_Fashion_Store/`](./lab%20experiments/Experiment_10_StyleHub_Fashion_Store/) | Men/Women/Kids apparel collections, size selector, promo code discount (`STYLE20`), shopping bag checkout, and admin merchandising studio. |
 
 ---
 

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 8 - MedCare Hospital Appointment Booking System</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Demo Bar -->
+  <div class="demo-bar">
+    <div class="container demo-flex">
+      <span>💡 <strong>Quick Demo Credentials:</strong> Patient: <code>patient@medcare.org / med123</code> | Hospital Admin: <code>admin@medcare.org / admin123</code></span>
+      <div class="demo-actions">
+        <button class="chip" onclick="quickLogin('patient')">Login as Patient</button>
+        <button class="chip" onclick="quickLogin('admin')">Login as Hospital Admin</button>
+        <button class="chip chip-danger" onclick="resetToSampleData()">Reset Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="container header-flex">
+      <div class="brand">
+        <span class="brand-logo">🏥</span>
+        <div class="brand-info">
+          <h1>MedCare Hospital Network</h1>
+          <p>Internet Programming Lab &bull; Experiment 8</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-btn active" data-tab="doctors">Find Doctors & Book</button>
+        <button class="nav-btn" data-tab="hospitals">Hospitals & Map</button>
+        <button class="nav-btn" data-tab="reviews">Doctor Reviews</button>
+        <button class="nav-btn user-only hidden" data-tab="my-appointments">My Appointments & Check-In</button>
+        <button class="nav-btn admin-only hidden" data-tab="admin-panel">Hospital Admin Desk</button>
+      </nav>
+
+      <div class="auth-box">
+        <div id="auth-logged-out">
+          <button class="btn btn-outline" id="btn-open-login">Sign In</button>
+          <button class="btn btn-primary" id="btn-open-register">Patient Signup</button>
+        </div>
+        <div id="auth-logged-in" class="user-pill hidden">
+          <span class="user-avatar" id="avatar-char">P</span>
+          <div class="user-text">
+            <span class="uname" id="user-display-name">Patient</span>
+            <span class="urole" id="user-display-role">Patient</span>
+          </div>
+          <button class="btn btn-sm btn-logout" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: FIND DOCTORS & BOOK -->
+    <section id="tab-doctors" class="tab-pane active">
+      <div class="med-hero">
+        <div class="hero-text">
+          <span class="badge badge-accent">24/7 Multispecialty Healthcare &bull; Instant Slot Booking</span>
+          <h2>Book Appointments with Trusted Specialists</h2>
+          <p>Search verified doctors by medical specialty and city branch, compare patient ratings, and submit digital check-in forms online.</p>
+        </div>
+
+        <div class="search-card">
+          <div class="search-grid">
+            <div class="form-group">
+              <label for="search-doc-query">Doctor Name or Keyword</label>
+              <input type="text" id="search-doc-query" placeholder="e.g. Dr. Karthik, Heart, Skin...">
+            </div>
+            <div class="form-group">
+              <label for="filter-specialty">Medical Specialty</label>
+              <select id="filter-specialty">
+                <option value="all">All Specialties</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Neurology">Neurology</option>
+                <option value="Pediatrics">Pediatrics</option>
+                <option value="Orthopedics">Orthopedics</option>
+                <option value="Dermatology">Dermatology</option>
+                <option value="General Medicine">General Medicine</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="filter-location">Hospital Location</label>
+              <select id="filter-location">
+                <option value="all">All Locations</option>
+                <option value="Chennai - Adyar">Chennai - Adyar</option>
+                <option value="Chennai - Anna Nagar">Chennai - Anna Nagar</option>
+                <option value="Bangalore - Indiranagar">Bangalore - Indiranagar</option>
+                <option value="Coimbatore - RS Puram">Coimbatore - RS Puram</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <h3 id="doctor-count-heading">Available Specialists</h3>
+          <p class="subtitle">Select a doctor to view consultation timings and reserve an appointment slot.</p>
+        </div>
+      </div>
+
+      <div class="doctors-grid" id="doctors-container">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 2: HOSPITALS & MAP LOCATOR -->
+    <section id="tab-hospitals" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>MedCare Hospital Branches & Locator</h2>
+          <p>Browse branch facilities, emergency numbers, and interactive map coordinates.</p>
+        </div>
+      </div>
+
+      <div class="hospitals-grid" id="hospitals-container">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: DOCTOR REVIEWS -->
+    <section id="tab-reviews" class="tab-pane">
+      <div class="reviews-layout">
+        <div class="review-form-card">
+          <h3>Write a Doctor Review</h3>
+          <p class="subtitle">Help other patients choose the right specialist by sharing your consultation feedback.</p>
+          <form id="form-doc-review" class="mt-3">
+            <div class="form-group">
+              <label for="rev-doc-select">Select Doctor</label>
+              <select id="rev-doc-select" required></select>
+            </div>
+            <div class="form-group">
+              <label for="rev-patient-name">Your Name</label>
+              <input type="text" id="rev-patient-name" required placeholder="e.g. Suresh Babu">
+            </div>
+            <div class="form-group">
+              <label for="rev-rating">Rating</label>
+              <select id="rev-rating">
+                <option value="5">⭐⭐⭐⭐⭐ 5 / 5 (Excellent Care)</option>
+                <option value="4">⭐⭐⭐⭐ 4 / 5 (Very Good)</option>
+                <option value="3">⭐⭐⭐ 3 / 5 (Satisfactory)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="rev-comment">Consultation Feedback</label>
+              <textarea id="rev-comment" rows="3" required placeholder="Doctor listened patiently and explained the treatment clearly..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Submit Review</button>
+          </form>
+        </div>
+
+        <div class="review-feed-card">
+          <h3>Verified Patient Reviews</h3>
+          <p class="subtitle">Feedback submitted after hospital consultations.</p>
+          <div id="doc-reviews-list" class="mt-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MY APPOINTMENTS & CHECK-IN (Patient Only) -->
+    <section id="tab-my-appointments" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>My Appointments & Medical Check-In History</h2>
+          <p>Track upcoming visits, submit pre-visit check-in forms, or review past consultations.</p>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Appt ID</th>
+              <th>Doctor & Specialty</th>
+              <th>Hospital Branch</th>
+              <th>Date & Time</th>
+              <th>Check-In Form</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="patient-appts-tbody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: HOSPITAL ADMIN DESK -->
+    <section id="tab-admin-panel" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>MedCare Hospital Administration Console</h2>
+          <p>Manage appointments, doctor rosters, hospital branch details, and view patient statistics.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-admin-add-doctor">➕ Add Doctor</button>
+      </div>
+
+      <!-- Statistics Strip -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-num" id="stat-total-appts">0</span>
+          <span class="stat-label">Total Appointments</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-confirmed-appts">0</span>
+          <span class="stat-label">Confirmed Upcoming</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-total-docs">0</span>
+          <span class="stat-label">Active Specialists</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="stat-avg-rating">4.8★</span>
+          <span class="stat-label">Overall Patient Rating</span>
+        </div>
+      </div>
+
+      <div class="admin-subtabs mt-4">
+        <button class="adm-tab-btn active" data-sub="adm-appts">1. Manage Appointments</button>
+        <button class="adm-tab-btn" data-sub="adm-doctors">2. Manage Doctors</button>
+        <button class="adm-tab-btn" data-sub="adm-hospitals">3. Hospital Details & Locations</button>
+      </div>
+
+      <!-- Pane 1: Appointments -->
+      <div id="adm-appts" class="adm-pane active">
+        <div class="table-card mt-3">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Appt ID</th>
+                <th>Patient & Symptoms</th>
+                <th>Doctor</th>
+                <th>Date & Time</th>
+                <th>Check-In Status</th>
+                <th>Status</th>
+                <th>Update Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-appts-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pane 2: Doctors -->
+      <div id="adm-doctors" class="adm-pane">
+        <div class="table-card mt-3">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Doctor Name</th>
+                <th>Specialty</th>
+                <th>Hospital Branch</th>
+                <th>Fee (₹)</th>
+                <th>Timings</th>
+                <th>Rating</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-doctors-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pane 3: Hospital Branches -->
+      <div id="adm-hospitals" class="adm-pane">
+        <div class="table-card mt-3">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Branch Name</th>
+                <th>Location / Address</th>
+                <th>Emergency Helpline</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-hospitals-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- Modal: Book Appointment & Digital Check-in -->
+  <div id="modal-book-appt" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="close-btn" onclick="closeModal('modal-book-appt')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">🩺</span>
+        <h3 id="modal-doc-name">Book Appointment</h3>
+        <p id="modal-doc-meta">Cardiology &bull; Chennai - Adyar</p>
+      </div>
+
+      <form id="form-book-appt">
+        <input type="hidden" id="book-doc-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="appt-date">Preferred Date</label>
+            <input type="date" id="appt-date" required>
+          </div>
+          <div class="form-group">
+            <label for="appt-slot">Consultation Time Slot</label>
+            <select id="appt-slot" required>
+              <option value="09:30 AM">09:30 AM (Morning)</option>
+              <option value="11:00 AM">11:00 AM (Morning)</option>
+              <option value="02:30 PM">02:30 PM (Afternoon)</option>
+              <option value="05:00 PM">05:00 PM (Evening)</option>
+              <option value="06:30 PM">06:30 PM (Evening)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="appt-patient-name">Patient Full Name</label>
+            <input type="text" id="appt-patient-name" required>
+          </div>
+          <div class="form-group">
+            <label for="appt-patient-phone">Mobile Number (for SMS Reminder)</label>
+            <input type="tel" id="appt-patient-phone" required placeholder="+91 9876543210">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="appt-symptoms">Pre-Visit Check-In: Chief Symptoms / Reason for Visit</label>
+          <textarea id="appt-symptoms" rows="2" required placeholder="e.g. Routine checkup, mild fever since 2 days, blood pressure follow-up..."></textarea>
+        </div>
+
+        <div class="fee-strip">
+          <span>Consultation Fee:</span>
+          <strong id="modal-doc-fee" style="font-size: 1.25rem; color: #0284c7;">₹600</strong>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block mt-3">Confirm Appointment & Submit Check-In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Hospital Map Preview -->
+  <div id="modal-hospital-map" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-hospital-map')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">📍</span>
+        <h3 id="map-hosp-name">MedCare Hospital Location</h3>
+        <p id="map-hosp-addr">Address details</p>
+      </div>
+      <div class="simulated-map-box">
+        <div class="map-pin">🏥</div>
+        <p><strong id="map-coords">13.0068° N, 80.2574° E</strong></p>
+        <p style="font-size: 0.8rem; color: #475569; margin-top: 0.25rem;">Simulated Interactive Map Locator (Offline Mode)</p>
+        <a id="map-external-link" href="#" target="_blank" class="btn btn-outline btn-sm mt-3">Open in Google Maps ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Add Doctor -->
+  <div id="modal-add-doctor" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-add-doctor')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">👨‍⚕️</span>
+        <h3>Add New Specialist Doctor</h3>
+      </div>
+      <form id="form-add-doctor">
+        <div class="form-group">
+          <label for="ad-name">Doctor Full Name</label>
+          <input type="text" id="ad-name" required placeholder="e.g. Dr. Meenakshi Sundaram">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ad-spec">Specialty</label>
+            <select id="ad-spec">
+              <option value="Cardiology">Cardiology</option>
+              <option value="Neurology">Neurology</option>
+              <option value="Pediatrics">Pediatrics</option>
+              <option value="Orthopedics">Orthopedics</option>
+              <option value="Dermatology">Dermatology</option>
+              <option value="General Medicine">General Medicine</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ad-loc">Hospital Location</label>
+            <select id="ad-loc">
+              <option value="Chennai - Adyar">Chennai - Adyar</option>
+              <option value="Chennai - Anna Nagar">Chennai - Anna Nagar</option>
+              <option value="Bangalore - Indiranagar">Bangalore - Indiranagar</option>
+              <option value="Coimbatore - RS Puram">Coimbatore - RS Puram</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ad-fee">Consultation Fee (₹)</label>
+            <input type="number" id="ad-fee" value="700" min="200" required>
+          </div>
+          <div class="form-group">
+            <label for="ad-time">OPD Timings</label>
+            <input type="text" id="ad-time" value="09:00 AM - 05:00 PM" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="ad-qual">Qualifications & Experience</label>
+          <input type="text" id="ad-qual" required placeholder="MBBS, MD (Cardiology) &bull; 12 Yrs Exp">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Save Doctor Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Login -->
+  <div id="modal-login" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-login')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">🏥</span>
+        <h3>MedCare Portal Login</h3>
+        <p>Sign in as Patient or Hospital Administrator.</p>
+      </div>
+      <form id="form-login">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="patient@medcare.org or admin@medcare.org">
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Password</label>
+          <input type="password" id="login-pass" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Register -->
+  <div id="modal-register" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-register')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">📋</span>
+        <h3>Patient Registration</h3>
+        <p>Create your MedCare health profile for quick bookings.</p>
+      </div>
+      <form id="form-register">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="e.g. Aathi Vignesh">
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" required placeholder="patient@example.com">
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Phone Number</label>
+          <input type="tel" id="reg-phone" required placeholder="+91 9876543210">
+        </div>
+        <div class="form-group">
+          <label for="reg-pass">Password</label>
+          <input type="password" id="reg-pass" required minlength="6" placeholder="At least 6 characters">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Complete Signup</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>&copy; 2026 MedCare Hospital Network &bull; Internet Programming Lab Experiment 8 &bull; Pure HTML, CSS & Vanilla JS</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

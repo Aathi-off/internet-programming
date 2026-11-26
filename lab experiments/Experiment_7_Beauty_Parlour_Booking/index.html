@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 7 - GlamourAura Luxury Salon & Beauty Parlour</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Demo Top Bar -->
+  <div class="demo-bar">
+    <div class="container demo-flex">
+      <span>💡 <strong>Quick Demo Credentials:</strong> Client: <code>client@glamour.com / glam123</code> | Salon Manager: <code>manager@glamour.com / admin123</code></span>
+      <div class="demo-actions">
+        <button class="chip" onclick="quickLogin('client')">Login as Client</button>
+        <button class="chip" onclick="quickLogin('manager')">Login as Salon Manager</button>
+        <button class="chip chip-danger" onclick="resetToSampleData()">Reset Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="container header-flex">
+      <div class="brand">
+        <span class="brand-logo">💅</span>
+        <div class="brand-info">
+          <h1>GlamourAura Beauty Spa</h1>
+          <p>Internet Programming Lab &bull; Experiment 7</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-btn active" data-tab="services">Services & Stylists</button>
+        <button class="nav-btn" data-tab="calendar-slots">Reservations Calendar</button>
+        <button class="nav-btn" data-tab="reviews">Client Feedback</button>
+        <button class="nav-btn user-only hidden" data-tab="my-account">My Appointments</button>
+        <button class="nav-btn manager-only hidden" data-tab="manager-panel">Salon Manager Desk</button>
+      </nav>
+
+      <div class="auth-box">
+        <div id="auth-logged-out">
+          <button class="btn btn-outline" id="btn-open-login">Sign In</button>
+          <button class="btn btn-primary" id="btn-open-register">Register</button>
+        </div>
+        <div id="auth-logged-in" class="user-pill hidden">
+          <span class="user-avatar" id="avatar-char">G</span>
+          <div class="user-text">
+            <span class="uname" id="user-display-name">Client</span>
+            <span class="urole" id="user-display-role">Client</span>
+          </div>
+          <button class="btn btn-sm btn-logout" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Body Content -->
+  <main class="container main-content">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: SERVICES & STYLISTS -->
+    <section id="tab-services" class="tab-pane active">
+      <div class="salon-hero">
+        <div class="hero-text">
+          <span class="badge badge-accent">Bespoke Hair, Skin, Bridal & Spa Rituals</span>
+          <h2>Look Radiant, Feel Rejuvenated</h2>
+          <p>Browse top-rated salon treatments, select master stylists, and schedule real-time appointment slots with instant confirmation.</p>
+        </div>
+
+        <div class="filter-strip">
+          <div class="filter-btn-group" id="service-category-filters">
+            <button class="cat-pill active" onclick="filterServices('all')">All Services</button>
+            <button class="cat-pill" onclick="filterServices('Hair')">Hair & Styling</button>
+            <button class="cat-pill" onclick="filterServices('Skin & Facial')">Skin & Facial</button>
+            <button class="cat-pill" onclick="filterServices('Spa & Massage')">Spa & Body</button>
+            <button class="cat-pill" onclick="filterServices('Bridal & Makeup')">Bridal & Makeup</button>
+            <button class="cat-pill" onclick="filterServices('Nails')">Manicure & Nails</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Services List -->
+      <div class="section-title">
+        <div>
+          <h3>Signature Salon Treatments</h3>
+          <p class="subtitle">Select your desired service to choose a stylist and reserve a slot.</p>
+        </div>
+      </div>
+      <div class="services-grid" id="services-container">
+        <!-- Dynamically rendered -->
+      </div>
+
+      <!-- Stylists Profiles Showcase -->
+      <div class="section-title mt-5">
+        <div>
+          <h3>Our Master Stylists & Aestheticians</h3>
+          <p class="subtitle">Certified professionals with global salon experience.</p>
+        </div>
+      </div>
+      <div class="stylists-grid" id="stylists-container">
+        <!-- Dynamically rendered -->
+      </div>
+    </section>
+
+    <!-- TAB 2: RESERVATIONS CALENDAR & SLOT LOCKOUT -->
+    <section id="tab-calendar-slots" class="tab-pane">
+      <div class="calendar-booking-card">
+        <div class="card-header-bar">
+          <div>
+            <h3>Interactive Appointment Slot Booking</h3>
+            <p class="subtitle">Check real-time slot availability for each date and book instantly.</p>
+          </div>
+          <span class="badge badge-success">Live Slot Availability</span>
+        </div>
+
+        <div class="cal-booking-grid mt-3">
+          <!-- Left: Date & Slot Picker -->
+          <div class="cal-left-panel">
+            <div class="form-group">
+              <label for="slot-date-picker">Select Appointment Date</label>
+              <input type="date" id="slot-date-picker" onchange="renderSlotsForSelectedDate()">
+            </div>
+            <div class="form-group">
+              <label for="slot-stylist-picker">Select Stylist</label>
+              <select id="slot-stylist-picker" onchange="renderSlotsForSelectedDate()">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div class="slots-legend mt-2">
+              <span><span class="slot-dot free"></span> Available</span>
+              <span><span class="slot-dot booked"></span> Booked / Locked</span>
+            </div>
+
+            <h4 class="mt-3">Available Daily Time Slots</h4>
+            <div class="slots-grid" id="daily-slots-matrix">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Right: Direct Booking Form -->
+          <div class="cal-right-panel">
+            <h4>Appointment Details</h4>
+            <form id="form-book-appointment">
+              <div class="form-group">
+                <label for="b-service">Selected Service</label>
+                <select id="b-service" required onchange="updateBookingFareDisplay()">
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="b-client-name">Your Full Name</label>
+                  <input type="text" id="b-client-name" required placeholder="e.g. Aathi Vignesh">
+                </div>
+                <div class="form-group">
+                  <label for="b-client-phone">Mobile Phone (For SMS)</label>
+                  <input type="tel" id="b-client-phone" required placeholder="+91 9876543210">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="b-client-email">Email Address</label>
+                <input type="email" id="b-client-email" required placeholder="client@example.com">
+              </div>
+
+              <!-- Selected Time Slot Display -->
+              <div class="slot-selected-display mt-2">
+                <span>Selected Time Slot:</span>
+                <strong id="b-selected-slot-text">Please click a slot on the left</strong>
+              </div>
+
+              <!-- Payment Choice -->
+              <h4 class="mt-3">Simulated Online Payment (Stripe / PayPal)</h4>
+              <div class="payment-radio-group">
+                <label class="pay-option">
+                  <input type="radio" name="salon-pay-mode" value="Full Payment (Stripe)" checked>
+                  <span>💳 Full Online Payment via Stripe</span>
+                </label>
+                <label class="pay-option">
+                  <input type="radio" name="salon-pay-mode" value="Partial Deposit (PayPal)">
+                  <span>🅿️ 30% Advance Deposit via PayPal</span>
+                </label>
+              </div>
+
+              <div class="bill-summary-strip mt-3">
+                <span>Service Fee: <strong id="b-service-fare">₹1,200</strong></span>
+                <span>Amount Payable: <strong id="b-payable-amount" style="color: #ec4899; font-size: 1.3rem;">₹1,200</strong></span>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block mt-3" id="btn-confirm-booking" disabled>
+                Confirm Appointment & Pay
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CLIENT FEEDBACK & REVIEWS -->
+    <section id="tab-reviews" class="tab-pane">
+      <div class="feedback-layout">
+        <div class="feedback-form-box">
+          <div class="card-header-bar">
+            <h3>Share Your Salon Experience</h3>
+            <span class="badge badge-accent">Client Reviews</span>
+          </div>
+          <p class="subtitle">Tell us about your hair styling, facial glow, or nail artistry experience.</p>
+
+          <form id="form-salon-review" class="mt-3">
+            <div class="form-group">
+              <label for="rev-author">Your Name</label>
+              <input type="text" id="rev-author" required placeholder="e.g. Radhika S.">
+            </div>
+            <div class="form-group">
+              <label for="rev-stylist">Attending Stylist</label>
+              <select id="rev-stylist">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="rev-stars">Rating</label>
+              <select id="rev-stars">
+                <option value="5">⭐⭐⭐⭐⭐ 5 Stars (Fabulous)</option>
+                <option value="4">⭐⭐⭐⭐ 4 Stars (Very Good)</option>
+                <option value="3">⭐⭐⭐ 3 Stars (Good)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="rev-text">Feedback Comments</label>
+              <textarea id="rev-text" rows="3" required placeholder="The Moroccan hair spa was blissful, and Natasha styled my curls beautifully!"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Post Review</button>
+          </form>
+        </div>
+
+        <div class="reviews-feed-box">
+          <h3>Recent Client Testimonials</h3>
+          <p class="subtitle">Real feedback from our delighted clients.</p>
+          <div class="reviews-container mt-3" id="reviews-feed-container">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MY APPOINTMENTS (Client Only) -->
+    <section id="tab-my-account" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>My Appointments & Reservations</h2>
+          <p>Manage your upcoming salon visits, reschedule timings, or cancel reservations.</p>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Service</th>
+              <th>Stylist</th>
+              <th>Date & Slot</th>
+              <th>Fee Paid</th>
+              <th>Payment Gateway</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="client-bookings-tbody">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: SALON MANAGER DESK (Staff & Manager Only) -->
+    <section id="tab-manager-panel" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>Salon Manager & Staff Control Console</h2>
+          <p>Control the appointments calendar, manage services, lockout unavailable salon hours, and send SMS reminders.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-admin-add-service">➕ Add New Service</button>
+      </div>
+
+      <!-- Manager Sub Tabs -->
+      <div class="manager-subtabs mt-3">
+        <button class="mgr-tab-btn active" data-sub="mgr-reservations">1. All Salon Reservations</button>
+        <button class="mgr-tab-btn" data-sub="mgr-services-list">2. Manage Service Offerings</button>
+        <button class="mgr-tab-btn" data-sub="mgr-lockout">3. Lockout Unavailable Hours</button>
+      </div>
+
+      <!-- Sub-pane 1: Reservations -->
+      <div id="mgr-reservations" class="mgr-pane active">
+        <div class="table-card mt-3">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Client Name & Phone</th>
+                <th>Service & Stylist</th>
+                <th>Date & Slot</th>
+                <th>Fee Paid</th>
+                <th>Status</th>
+                <th>Manager Action</th>
+              </tr>
+            </thead>
+            <tbody id="mgr-reservations-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-pane 2: Services List -->
+      <div id="mgr-services-list" class="mgr-pane">
+        <div class="table-card mt-3">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Service Name</th>
+                <th>Category</th>
+                <th>Duration</th>
+                <th>Price (₹)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="mgr-services-tbody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-pane 3: Hour Lockout -->
+      <div id="mgr-lockout" class="mgr-pane">
+        <div class="lockout-card mt-3">
+          <h4>Lockout Unavailable Hours / Stylist Leave</h4>
+          <p class="subtitle">Mark specific time slots as unavailable due to salon maintenance, staff lunch, or stylist off-days.</p>
+          <form id="form-lockout-slot" class="mt-3">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="lock-date">Date</label>
+                <input type="date" id="lock-date" required>
+              </div>
+              <div class="form-group">
+                <label for="lock-stylist">Stylist</label>
+                <select id="lock-stylist" required>
+                  <!-- Populated by JS -->
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="lock-slot">Time Slot</label>
+                <select id="lock-slot" required>
+                  <option value="10:00 AM">10:00 AM</option>
+                  <option value="11:30 AM">11:30 AM</option>
+                  <option value="01:00 PM">01:00 PM</option>
+                  <option value="02:30 PM">02:30 PM</option>
+                  <option value="04:00 PM">04:00 PM</option>
+                  <option value="05:30 PM">05:30 PM</option>
+                  <option value="07:00 PM">07:00 PM</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Lockout This Slot</button>
+          </form>
+
+          <h5 class="mt-4">Currently Locked-Out Hours:</h5>
+          <div id="locked-slots-list" class="mt-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- Modal: Add / Edit Service (Manager) -->
+  <div id="modal-service-form" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-service-form')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">✨</span>
+        <h3 id="service-form-title">Add Salon Service</h3>
+        <p>Define service title, category, duration, and price.</p>
+      </div>
+      <form id="form-save-service">
+        <div class="form-group">
+          <label for="s-title">Service Name</label>
+          <input type="text" id="s-title" required placeholder="e.g. 24K Gold Radiant Glow Facial">
+        </div>
+        <div class="form-group">
+          <label for="s-cat">Category</label>
+          <select id="s-cat">
+            <option value="Hair">Hair & Styling</option>
+            <option value="Skin & Facial">Skin & Facial</option>
+            <option value="Spa & Massage">Spa & Massage</option>
+            <option value="Bridal & Makeup">Bridal & Makeup</option>
+            <option value="Nails">Manicure & Nails</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="s-duration">Duration</label>
+            <input type="text" id="s-duration" required placeholder="60 mins">
+          </div>
+          <div class="form-group">
+            <label for="s-price">Price (₹)</label>
+            <input type="number" id="s-price" min="200" required value="1500">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="s-desc">Treatment Description</label>
+          <textarea id="s-desc" rows="3" required placeholder="Deep pore cleansing, botanical exfoliation, and gold serum massage..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Save Service</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Login -->
+  <div id="modal-login" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-login')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">💄</span>
+        <h3>GlamourAura Client / Manager Login</h3>
+        <p>Access your beauty appointments and salon schedule.</p>
+      </div>
+      <form id="form-login">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="client@glamour.com or manager@glamour.com">
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Password</label>
+          <input type="password" id="login-pass" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Register -->
+  <div id="modal-register" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-register')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">🌸</span>
+        <h3>New Client Registration</h3>
+        <p>Register to book luxury beauty services and spa appointments.</p>
+      </div>
+      <form id="form-register">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="e.g. Radhika Sharma">
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" required placeholder="client@example.com">
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Mobile Phone</label>
+          <input type="tel" id="reg-phone" required placeholder="+91 9876543210">
+        </div>
+        <div class="form-group">
+          <label for="reg-pass">Password</label>
+          <input type="password" id="reg-pass" required minlength="6" placeholder="At least 6 characters">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Create Client Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>&copy; 2026 GlamourAura Luxury Salon & Beauty Parlour &bull; Internet Programming Lab Experiment 7 &bull; Pure HTML, CSS & Vanilla JS</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

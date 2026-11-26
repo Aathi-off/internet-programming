@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 10 - StyleHub Online Fashion Retailer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Demo Bar -->
+  <div class="demo-bar">
+    <div class="container demo-flex">
+      <span>💡 <strong>Quick Demo Credentials:</strong> Shopper: <code>fashion@stylehub.com / style123</code> | Admin: <code>admin@stylehub.com / admin123</code></span>
+      <div class="demo-actions">
+        <button class="chip" onclick="quickLogin('shopper')">Login as Shopper</button>
+        <button class="chip" onclick="quickLogin('admin')">Login as Fashion Admin</button>
+        <button class="chip chip-danger" onclick="resetToSampleData()">Reset Sample Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="container header-flex">
+      <div class="brand">
+        <span class="brand-logo">👗</span>
+        <div class="brand-info">
+          <h1>StyleHub Fashion</h1>
+          <p>Internet Programming Lab &bull; Experiment 10</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-btn active" data-tab="collections">Collections</button>
+        <button class="nav-btn" data-tab="cart">Shopping Bag (<span id="cart-count">0</span>)</button>
+        <button class="nav-btn user-only hidden" data-tab="my-orders">My Orders</button>
+        <button class="nav-btn admin-only hidden" data-tab="admin-panel">Admin Studio</button>
+      </nav>
+
+      <div class="auth-box">
+        <div id="auth-logged-out">
+          <button class="btn btn-outline" id="btn-open-login">Sign In</button>
+          <button class="btn btn-primary" id="btn-open-register">Register</button>
+        </div>
+        <div id="auth-logged-in" class="user-pill hidden">
+          <span class="user-avatar" id="avatar-char">S</span>
+          <div class="user-text">
+            <span class="uname" id="user-display-name">Shopper</span>
+            <span class="urole" id="user-display-role">Member</span>
+          </div>
+          <button class="btn btn-sm btn-logout" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: COLLECTIONS -->
+    <section id="tab-collections" class="tab-pane active">
+      <div class="fashion-hero">
+        <div class="hero-text">
+          <span class="badge badge-accent">Autumn / Winter Lookbook &bull; Curated Styles</span>
+          <h2>Elevate Your Wardrobe with Effortless Elegance</h2>
+          <p>Browse Men, Women & Kids apparel, footwear, and accessories across casual, formal, and festive seasonal collections.</p>
+        </div>
+
+        <div class="search-card">
+          <div class="filter-grid">
+            <div class="form-group">
+              <label for="search-fashion">Search Apparel</label>
+              <input type="text" id="search-fashion" placeholder="e.g. Linen Shirt, Blazer, Sneakers...">
+            </div>
+            <div class="form-group">
+              <label for="filter-category">Department</label>
+              <select id="filter-category" onchange="updateSubcategoryOptions(); renderCatalog();">
+                <option value="all">All Departments</option>
+                <option value="Men">Men</option>
+                <option value="Women">Women</option>
+                <option value="Kids">Kids</option>
+                <option value="Footwear">Footwear</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="filter-subcategory">Style / Collection</label>
+              <select id="filter-subcategory" onchange="renderCatalog()">
+                <option value="all">All Collections</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="filter-price">Max Budget</label>
+              <select id="filter-price" onchange="renderCatalog()">
+                <option value="all">Any Price</option>
+                <option value="1500">Under ₹1,500</option>
+                <option value="3000">Under ₹3,000</option>
+                <option value="5000">Under ₹5,000</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="categories-strip" id="home-categories-strip"></div>
+
+      <div class="results-bar mt-4">
+        <div>
+          <h3 id="catalog-count-heading">Curated Fashion Pieces</h3>
+          <p class="subtitle">Choose your size and color before adding to your shopping bag.</p>
+        </div>
+      </div>
+
+      <div class="fashion-grid" id="fashion-container"></div>
+    </section>
+
+    <!-- TAB 2: SHOPPING BAG & CHECKOUT -->
+    <section id="tab-cart" class="tab-pane">
+      <div class="cart-layout">
+        <div class="cart-items-card">
+          <div class="card-header-bar">
+            <h3>Shopping Bag (<span id="cart-items-label">0 items</span>)</h3>
+            <button class="btn btn-outline btn-sm" onclick="clearCart()">Clear Bag</button>
+          </div>
+          <div id="cart-items-list" class="mt-3"></div>
+        </div>
+
+        <div class="cart-summary-card">
+          <h3>Order Summary</h3>
+          <div class="promo-strip mt-2">
+            <input type="text" id="promo-code-input" placeholder="Promo code (Try: STYLE20)">
+            <button class="btn btn-outline btn-sm" onclick="applyPromoCode()">Apply</button>
+          </div>
+
+          <div class="price-box mt-3">
+            <div class="price-row"><span>Bag Subtotal:</span><strong id="cart-subtotal">₹0</strong></div>
+            <div class="price-row"><span>Promo Discount:</span><strong id="cart-discount" style="color: #15803d;">-₹0</strong></div>
+            <div class="price-row"><span>Express Fashion Delivery:</span><strong style="color: #15803d;">FREE</strong></div>
+            <div class="price-row total-row"><span>Total Payable:</span><strong id="cart-total" style="color: #7c3aed; font-size: 1.4rem;">₹0</strong></div>
+          </div>
+
+          <form id="form-checkout" class="mt-4">
+            <div class="form-group">
+              <label for="chk-name">Recipient Name</label>
+              <input type="text" id="chk-name" required>
+            </div>
+            <div class="form-group">
+              <label for="chk-phone">Mobile Phone</label>
+              <input type="tel" id="chk-phone" required placeholder="+91 9876543210">
+            </div>
+            <div class="form-group">
+              <label for="chk-address">Delivery Address</label>
+              <textarea id="chk-address" rows="2" required placeholder="Apartment, Street, City, PIN"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Payment Method (Simulated)</label>
+              <select id="chk-payment">
+                <option value="UPI (GPay / PhonePe)">UPI Instant</option>
+                <option value="Credit / Debit Card">Credit / Debit Card</option>
+                <option value="Cash on Delivery">Cash on Delivery</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block mt-3" id="btn-checkout" disabled>Place Order (Simulated Payment)</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MY ORDERS -->
+    <section id="tab-my-orders" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>My StyleHub Orders & Tracking</h2>
+          <p>Check order status and review your fashion purchase history.</p>
+        </div>
+      </div>
+      <div class="table-card">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Apparel & Size</th>
+              <th>Date</th>
+              <th>Total Paid</th>
+              <th>Shipping Address</th>
+              <th>Order Status</th>
+            </tr>
+          </thead>
+          <tbody id="user-orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: ADMIN STUDIO -->
+    <section id="tab-admin-panel" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>StyleHub Merchandising & Admin Studio</h2>
+          <p>Add new apparel, edit pricing & stock, remove items, and track customer checkouts.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-admin-add-item">➕ Add Fashion Item</button>
+      </div>
+
+      <div class="admin-subtabs mt-3">
+        <button class="adm-tab-btn active" data-sub="adm-items">1. Fashion Catalog</button>
+        <button class="adm-tab-btn" data-sub="adm-checkouts">2. Customer Orders</button>
+      </div>
+
+      <div id="adm-items" class="adm-pane active">
+        <div class="table-card mt-3">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Department / Collection</th>
+                <th>Price (₹)</th>
+                <th>Stock</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-items-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adm-checkouts" class="adm-pane">
+        <div class="table-card mt-3">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer & Email</th>
+                <th>Items & Size</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Update Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-checkouts-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- Modal: Item Details & Size Selection -->
+  <div id="modal-item-detail" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="close-btn" onclick="closeModal('modal-item-detail')">&times;</button>
+      <div id="item-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Admin Add / Edit Apparel -->
+  <div id="modal-admin-item" class="modal hidden">
+    <div class="modal-card modal-lg">
+      <button class="close-btn" onclick="closeModal('modal-admin-item')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">👗</span>
+        <h3 id="admin-item-modal-title">Add Fashion Item</h3>
+      </div>
+      <form id="form-save-item">
+        <input type="hidden" id="edit-item-id">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ai-name">Item Title</label>
+            <input type="text" id="ai-name" required placeholder="e.g. Tailored Linen Blazer">
+          </div>
+          <div class="form-group">
+            <label for="ai-icon">Display Emoji</label>
+            <input type="text" id="ai-icon" value="🧥" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ai-cat">Department</label>
+            <select id="ai-cat">
+              <option value="Men">Men</option>
+              <option value="Women">Women</option>
+              <option value="Kids">Kids</option>
+              <option value="Footwear">Footwear</option>
+              <option value="Accessories">Accessories</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="ai-subcat">Collection / Style</label>
+            <input type="text" id="ai-subcat" required placeholder="e.g. Casual Wear, Formal Attire, Seasonal">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ai-price">Price (₹)</label>
+            <input type="number" id="ai-price" min="199" required>
+          </div>
+          <div class="form-group">
+            <label for="ai-stock">Available Stock</label>
+            <input type="number" id="ai-stock" min="0" value="20" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="ai-desc">Fabric & Styling Description</label>
+          <textarea id="ai-desc" rows="3" required placeholder="100% breathable cotton, slim fit, machine washable..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Save Fashion Item</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Login -->
+  <div id="modal-login" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-login')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">✨</span>
+        <h3>StyleHub Login</h3>
+      </div>
+      <form id="form-login">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" required placeholder="fashion@stylehub.com or admin@stylehub.com">
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Password</label>
+          <input type="password" id="login-pass" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Register -->
+  <div id="modal-register" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-register')">&times;</button>
+      <div class="modal-title">
+        <span class="icon">🛍️</span>
+        <h3>Join StyleHub</h3>
+      </div>
+      <form id="form-register">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email</label>
+          <input type="email" id="reg-email" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Phone</label>
+          <input type="tel" id="reg-phone" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-pass">Password</label>
+          <input type="password" id="reg-pass" required minlength="6">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>&copy; 2026 StyleHub Fashion Retail &bull; Internet Programming Lab Experiment 10 &bull; Pure HTML, CSS & Vanilla JS</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
