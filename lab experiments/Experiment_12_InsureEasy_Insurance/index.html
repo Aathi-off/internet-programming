@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 12 - InsureEasy Online Insurance Management Platform</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Top Demo Bar -->
+  <div class="demo-bar">
+    <div class="container demo-flex">
+      <span>💡 <strong>Demo Credentials:</strong> User: <code>user@insure.com / ins123</code> | Agent: <code>agent@insure.com / ag123</code> | Admin: <code>admin@insure.com / admin123</code></span>
+      <div class="demo-actions">
+        <button class="chip" onclick="quickLogin('user')">Policyholder</button>
+        <button class="chip" onclick="quickLogin('agent')">Agent</button>
+        <button class="chip" onclick="quickLogin('admin')">Admin</button>
+        <button class="chip chip-danger" onclick="resetToSampleData()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="container header-flex">
+      <div class="brand">
+        <span class="brand-logo">🛡️</span>
+        <div class="brand-info">
+          <h1>InsureEasy</h1>
+          <p>Internet Programming Lab &bull; Experiment 12</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-btn active" data-tab="policies">Compare Policies</button>
+        <button class="nav-btn user-only hidden" data-tab="my-policies">My Policies & Claims</button>
+        <button class="nav-btn user-only hidden" data-tab="sms-alerts">SMS Due Alerts</button>
+        <button class="nav-btn agent-only hidden" data-tab="agent-desk">Agent Portal</button>
+        <button class="nav-btn admin-only hidden" data-tab="admin-desk">Admin Console</button>
+      </nav>
+
+      <div class="auth-box">
+        <div id="auth-logged-out">
+          <button class="btn btn-outline" id="btn-open-login">Sign In</button>
+          <button class="btn btn-primary" id="btn-open-register">Register</button>
+        </div>
+        <div id="auth-logged-in" class="user-pill hidden">
+          <span class="user-avatar" id="avatar-char">U</span>
+          <div class="user-text">
+            <span class="uname" id="user-display-name">User</span>
+            <span class="urole" id="user-display-role">User</span>
+          </div>
+          <button class="btn btn-sm btn-logout" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: COMPARE & BUY POLICIES -->
+    <section id="tab-policies" class="tab-pane active">
+      <div class="ins-hero">
+        <div class="hero-text">
+          <span class="badge badge-accent">Health &bull; Auto &bull; Home Protection</span>
+          <h2>Smart Insurance Plans Tailored for Your Peace of Mind</h2>
+          <p>Compare coverage limits, annual premiums, and apply online in minutes with automated renewal reminders.</p>
+        </div>
+
+        <div class="filter-strip">
+          <button class="cat-pill active" onclick="filterPolicies('all', this)">All Plans</button>
+          <button class="cat-pill" onclick="filterPolicies('Health', this)">Health Insurance</button>
+          <button class="cat-pill" onclick="filterPolicies('Auto', this)">Auto Insurance</button>
+          <button class="cat-pill" onclick="filterPolicies('Home', this)">Home Insurance</button>
+        </div>
+      </div>
+
+      <div class="policies-grid" id="policies-container"></div>
+
+      <!-- Comparison Table -->
+      <div class="card mt-4">
+        <h3>Quick Plan Comparison Matrix</h3>
+        <div class="table-card mt-2">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Plan Name</th>
+                <th>Category</th>
+                <th>Sum Insured</th>
+                <th>Annual Premium</th>
+                <th>Claim Settlement</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MY POLICIES & CLAIMS (User Only) -->
+    <section id="tab-my-policies" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>My Active Policies, Premiums & Claims</h2>
+          <p>Pay upcoming premiums, renew policies, or submit a new insurance claim.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-file-claim')">📝 File a Claim</button>
+      </div>
+
+      <div class="table-card">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Policy No</th>
+              <th>Plan Name</th>
+              <th>Coverage</th>
+              <th>Premium Due</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="user-policies-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="mt-4">My Submitted Claims</h3>
+      <div class="table-card mt-2">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Claim ID</th>
+              <th>Policy No</th>
+              <th>Reason / Incident</th>
+              <th>Claim Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="user-claims-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: SMS ALERTS (User Only) -->
+    <section id="tab-sms-alerts" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>Automated Renewal & Payment SMS Alerts</h2>
+          <p>Reminders dispatched by InsureEasy Agents before and after your premium due date.</p>
+        </div>
+      </div>
+      <div id="user-alerts-list"></div>
+    </section>
+
+    <!-- TAB 4: AGENT PORTAL (Agent Only) -->
+    <section id="tab-agent-desk" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>Insurance Agent Workspace</h2>
+          <p>Manage customer policies, create new policyholders, and dispatch premium due SMS alerts.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-create-customer')">➕ Create Customer Policy</button>
+      </div>
+
+      <div class="table-card">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Policy No</th>
+              <th>Policyholder</th>
+              <th>Plan</th>
+              <th>Premium (₹)</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Agent Actions</th>
+            </tr>
+          </thead>
+          <tbody id="agent-policies-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: ADMIN CONSOLE (Admin Only) -->
+    <section id="tab-admin-desk" class="tab-pane">
+      <div class="page-title-row">
+        <div>
+          <h2>InsureEasy Administrator Console</h2>
+          <p>Approve registered agents, inspect agent rosters, and monitor claims across the platform.</p>
+        </div>
+      </div>
+
+      <h3>Registered & Pending Agents</h3>
+      <div class="table-card mt-2">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Agent Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Approval Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-agents-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="mt-4">All Platform Claims</h3>
+      <div class="table-card mt-2">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Claim ID</th>
+              <th>Customer</th>
+              <th>Policy No</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-claims-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- Modal: File Claim -->
+  <div id="modal-file-claim" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-file-claim')">&times;</button>
+      <div class="modal-title"><span class="icon">📝</span><h3>File Insurance Claim</h3></div>
+      <form id="form-file-claim">
+        <div class="form-group">
+          <label for="cl-policy">Select Active Policy</label>
+          <select id="cl-policy" required></select>
+        </div>
+        <div class="form-group">
+          <label for="cl-amount">Claim Amount (₹)</label>
+          <input type="number" id="cl-amount" min="1000" value="25000" required>
+        </div>
+        <div class="form-group">
+          <label for="cl-reason">Incident Description</label>
+          <textarea id="cl-reason" rows="3" required placeholder="Hospitalization bill / Vehicle minor collision repair..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Submit Claim</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Agent Create Customer Policy -->
+  <div id="modal-create-customer" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-create-customer')">&times;</button>
+      <div class="modal-title"><span class="icon">👤</span><h3>Create Customer Policy</h3></div>
+      <form id="form-create-customer">
+        <div class="form-group"><label>Customer Full Name</label><input type="text" id="cc-name" required></div>
+        <div class="form-group"><label>Customer Email</label><input type="email" id="cc-email" required></div>
+        <div class="form-group"><label>Select Policy Plan</label><select id="cc-plan" required></select></div>
+        <div class="form-group"><label>Next Due Date</label><input type="date" id="cc-due" required value="2026-12-15"></div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Issue Policy</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Login -->
+  <div id="modal-login" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-login')">&times;</button>
+      <div class="modal-title"><span class="icon">🛡️</span><h3>InsureEasy Login</h3></div>
+      <form id="form-login">
+        <div class="form-group"><label>Email</label><input type="email" id="login-email" required></div>
+        <div class="form-group"><label>Password</label><input type="password" id="login-pass" required></div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Register -->
+  <div id="modal-register" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-register')">&times;</button>
+      <div class="modal-title"><span class="icon">📝</span><h3>Register Account</h3></div>
+      <form id="form-register">
+        <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" required></div>
+        <div class="form-group"><label>Email</label><input type="email" id="reg-email" required></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="reg-phone" required></div>
+        <div class="form-group">
+          <label>Account Type</label>
+          <select id="reg-role">
+            <option value="user">Policyholder / Customer</option>
+            <option value="agent">Insurance Agent (Requires Admin Approval)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Password</label><input type="password" id="reg-pass" required minlength="6"></div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>&copy; 2026 InsureEasy Platform &bull; Internet Programming Lab Experiment 12 &bull; Pure HTML, CSS & Vanilla JS</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

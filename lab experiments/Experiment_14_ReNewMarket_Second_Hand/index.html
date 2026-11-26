@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 14 - ReNewMarket Second-Hand Marketplace</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="demo-bar">
+    <div class="container demo-flex">
+      <span>💡 <strong>Demo Credentials:</strong> User: <code>user@renew.com / renew123</code> | Admin: <code>admin@renew.com / admin123</code></span>
+      <div class="demo-actions">
+        <button class="chip" onclick="quickLogin('user')">Buyer / Seller</button>
+        <button class="chip" onclick="quickLogin('admin')">Admin</button>
+        <button class="chip chip-danger" onclick="resetToSampleData()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="container header-flex">
+      <div class="brand">
+        <span class="brand-logo">♻️</span>
+        <div class="brand-info">
+          <h1>ReNewMarket</h1>
+          <p>Internet Programming Lab &bull; Experiment 14</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-btn active" data-tab="marketplace">Browse Pre-Loved</button>
+        <button class="nav-btn user-only hidden" data-tab="sell-item">Sell an Item</button>
+        <button class="nav-btn user-only hidden" data-tab="my-orders">My Orders & Offers</button>
+        <button class="nav-btn admin-only hidden" data-tab="admin-panel">Admin Management</button>
+      </nav>
+
+      <div class="auth-box">
+        <div id="auth-logged-out">
+          <button class="btn btn-outline" id="btn-open-login">Sign In</button>
+          <button class="btn btn-primary" id="btn-open-register">Register</button>
+        </div>
+        <div id="auth-logged-in" class="user-pill hidden">
+          <span class="user-avatar" id="avatar-char">R</span>
+          <div class="user-text">
+            <span class="uname" id="user-display-name">Member</span>
+            <span class="urole" id="user-display-role">Member</span>
+          </div>
+          <button class="btn btn-sm btn-logout" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: MARKETPLACE -->
+    <section id="tab-marketplace" class="tab-pane active">
+      <div class="renew-hero">
+        <div class="hero-text">
+          <span class="badge badge-accent">Sustainable Commerce &bull; Verified Sellers</span>
+          <h2>Give Quality Pre-Loved Goods a Second Life</h2>
+          <p>Discover great deals on used electronics, furniture, textbooks, and bicycles — or negotiate directly with sellers.</p>
+        </div>
+        <div class="search-card">
+          <div class="filter-grid">
+            <div class="form-group">
+              <label>Search Commodities</label>
+              <input type="text" id="search-item" placeholder="e.g. Bicycle, Kindle, Study Table..." oninput="renderMarketplace()">
+            </div>
+            <div class="form-group">
+              <label>Category</label>
+              <select id="filter-category" onchange="renderMarketplace()"></select>
+            </div>
+            <div class="form-group">
+              <label>Condition</label>
+              <select id="filter-condition" onchange="renderMarketplace()">
+                <option value="all">Any Condition</option>
+                <option value="Like New">Like New</option>
+                <option value="Gently Used">Gently Used</option>
+                <option value="Fair">Fair</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="items-grid" id="marketplace-container"></div>
+    </section>
+
+    <!-- TAB 2: SELL AN ITEM -->
+    <section id="tab-sell-item" class="tab-pane">
+      <div class="sell-card">
+        <h2>List Your Pre-Loved Item for Sale</h2>
+        <p class="subtitle">Fill in product condition, asking price, and pickup city.</p>
+        <form id="form-sell-item" class="mt-3">
+          <div class="form-row">
+            <div class="form-group"><label>Item Title</label><input type="text" id="si-title" required placeholder="e.g. Firefox Mountain Cycle"></div>
+            <div class="form-group"><label>Emoji Icon</label><input type="text" id="si-icon" value="🚲" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Category</label><select id="si-cat" required></select></div>
+            <div class="form-group"><label>Condition</label>
+              <select id="si-cond"><option>Like New</option><option>Gently Used</option><option>Fair</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Asking Price (₹)</label><input type="number" id="si-price" min="50" required></div>
+            <div class="form-group"><label>City / Pickup Area</label><input type="text" id="si-city" required value="Chennai"></div>
+          </div>
+          <div class="form-group"><label>Description</label><textarea id="si-desc" rows="3" required></textarea></div>
+          <button type="submit" class="btn btn-primary">Publish Listing</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: MY ORDERS & OFFERS -->
+    <section id="tab-my-orders" class="tab-pane">
+      <h2>My Purchases & Logistics Tracking</h2>
+      <div class="table-card mt-3">
+        <table class="styled-table">
+          <thead><tr><th>Order ID</th><th>Commodity</th><th>Seller</th><th>Agreed Price</th><th>Logistics Status</th><th>Action</th></tr></thead>
+          <tbody id="user-orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: ADMIN MANAGEMENT -->
+    <section id="tab-admin-panel" class="tab-pane">
+      <h2>ReNewMarket Administrator Console</h2>
+      <p class="subtitle">Manage users, categories, commodities, and order logistics.</p>
+
+      <div class="admin-subtabs mt-3">
+        <button class="adm-tab-btn active" data-sub="adm-commodities">1. Commodity Management</button>
+        <button class="adm-tab-btn" data-sub="adm-orders">2. Order & Logistics</button>
+        <button class="adm-tab-btn" data-sub="adm-categories">3. Category Management</button>
+        <button class="adm-tab-btn" data-sub="adm-users">4. User Management</button>
+      </div>
+
+      <div id="adm-commodities" class="adm-pane active mt-3">
+        <div class="table-card">
+          <table class="styled-table">
+            <thead><tr><th>Commodity</th><th>Category</th><th>Condition</th><th>Price</th><th>Action</th></tr></thead>
+            <tbody id="admin-commodities-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adm-orders" class="adm-pane mt-3">
+        <div class="table-card">
+          <table class="styled-table">
+            <thead><tr><th>Order ID</th><th>Buyer</th><th>Item</th><th>Amount</th><th>Logistics</th><th>Actions</th></tr></thead>
+            <tbody id="admin-orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adm-categories" class="adm-pane mt-3">
+        <form id="form-add-cat" style="display:flex; gap:0.5rem; max-width:450px; margin-bottom:1rem;">
+          <input type="text" id="new-cat-name" placeholder="New Category Name..." required style="flex:1; padding:0.5rem;">
+          <button type="submit" class="btn btn-primary btn-sm">Add Category</button>
+        </form>
+        <div class="table-card">
+          <table class="styled-table">
+            <thead><tr><th>Category Name</th><th>Action</th></tr></thead>
+            <tbody id="admin-cats-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adm-users" class="adm-pane mt-3">
+        <div class="table-card">
+          <table class="styled-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr></thead>
+            <tbody id="admin-users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: BUY / NEGOTIATE PRICE -->
+  <div id="modal-item-action" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-item-action')">&times;</button>
+      <div id="item-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOGIN & REGISTER -->
+  <div id="modal-login" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-login')">&times;</button>
+      <div class="modal-title"><span class="icon">♻️</span><h3>ReNewMarket Login</h3></div>
+      <form id="form-login">
+        <div class="form-group"><label>Email</label><input type="email" id="login-email" required></div>
+        <div class="form-group"><label>Password</label><input type="password" id="login-pass" required></div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-register" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-register')">&times;</button>
+      <div class="modal-title"><span class="icon">📝</span><h3>Create Account</h3></div>
+      <form id="form-register">
+        <div class="form-group"><label>Name</label><input type="text" id="reg-name" required></div>
+        <div class="form-group"><label>Email</label><input type="email" id="reg-email" required></div>
+        <div class="form-group"><label>Password</label><input type="password" id="reg-pass" required minlength="6"></div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="app-footer"><p>&copy; 2026 ReNewMarket Sustainable Exchange &bull; Internet Programming Lab Experiment 14</p></footer>
+  <script src="script.js"></script>
+</body>
+</html>

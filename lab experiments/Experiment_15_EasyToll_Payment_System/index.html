@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 15 - EasyToll Online Toll Payment System</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="demo-bar">
+    <div class="container demo-flex">
+      <span>💡 <strong>Demo:</strong> Driver: <code>driver@easytoll.com / toll123</code> | Gate Operator: <code>gate@easytoll.com / gate123</code> | Admin: <code>admin@easytoll.com / admin123</code></span>
+      <div class="demo-actions">
+        <button class="chip" onclick="quickLogin('user')">Driver</button>
+        <button class="chip" onclick="quickLogin('gate')">Toll Gate</button>
+        <button class="chip" onclick="quickLogin('admin')">Admin</button>
+        <button class="chip chip-danger" onclick="resetToSampleData()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="container header-flex">
+      <div class="brand">
+        <span class="brand-logo">🛣️</span>
+        <div class="brand-info">
+          <h1>EasyToll ExpressPass</h1>
+          <p>Internet Programming Lab &bull; Experiment 15</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-btn active" data-tab="toll-plazas">Toll Plazas & eTickets</button>
+        <button class="nav-btn user-only hidden" data-tab="wallet-passes">My eWallet & Toll Passes</button>
+        <button class="nav-btn gate-only hidden" data-tab="gate-scanner">Toll Gate QR Verifier</button>
+        <button class="nav-btn admin-only hidden" data-tab="admin-panel">Admin Control</button>
+      </nav>
+
+      <div class="auth-box">
+        <div id="auth-logged-out">
+          <button class="btn btn-outline" id="btn-open-login">Sign In</button>
+          <button class="btn btn-primary" id="btn-open-register">Register</button>
+        </div>
+        <div id="auth-logged-in" class="user-pill hidden">
+          <span class="user-avatar" id="avatar-char">D</span>
+          <div class="user-text">
+            <span class="uname" id="user-display-name">Driver</span>
+            <span class="urole" id="user-display-role">Driver</span>
+          </div>
+          <button class="btn btn-sm btn-logout" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: TOLL PLAZAS & BUY ETICKET -->
+    <section id="tab-toll-plazas" class="tab-pane active">
+      <div class="toll-hero">
+        <div class="hero-text">
+          <span class="badge badge-accent">Zero Queue Highway Transit &bull; QR FASTag eTickets</span>
+          <h2>Pay Highway Tolls in Advance & Breeze Through Booths</h2>
+          <p>Top up your EasyToll eWallet, purchase instant single/return toll eTickets, or apply for monthly highway passes.</p>
+        </div>
+      </div>
+
+      <h3>Active Highway Toll Plazas</h3>
+      <div class="tolls-grid mt-2" id="tolls-container"></div>
+    </section>
+
+    <!-- TAB 2: DRIVER EWALLET & PASSES (User Only) -->
+    <section id="tab-wallet-passes" class="tab-pane">
+      <div class="wallet-banner">
+        <div>
+          <span style="font-size:0.85rem; color:#fde68a;">EASYTOLL E-WALLET BALANCE</span>
+          <h2 id="wallet-balance-val" style="font-size:2.2rem;">₹0</h2>
+          <span id="driver-vehicle-badge" style="font-size:0.85rem; color:#e2e8f0;">Vehicle: TN-01-AB-1234</span>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="addWalletMoney(500)">+ Add ₹500</button>
+          <button class="btn btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.4);" onclick="openModal('modal-apply-pass')">🪪 Apply New Toll Pass</button>
+        </div>
+      </div>
+
+      <h3 class="mt-4">My Toll Passes & QR Codes</h3>
+      <div class="table-card mt-2">
+        <table class="styled-table">
+          <thead><tr><th>Pass ID</th><th>Toll Plaza</th><th>Vehicle No</th><th>Validity</th><th>Status</th><th>QR Code</th></tr></thead>
+          <tbody id="user-passes-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="mt-4">My eTickets & Transaction History</h3>
+      <div class="table-card mt-2">
+        <table class="styled-table">
+          <thead><tr><th>Ticket ID</th><th>Toll Plaza</th><th>Journey Type</th><th>Amount Paid</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody id="user-etickets-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: TOLL GATE OPERATOR QR VERIFIER -->
+    <section id="tab-gate-scanner" class="tab-pane">
+      <div class="gate-card">
+        <div class="card-header-bar">
+          <div>
+            <h2>Toll Gate QR & Pass Verifier</h2>
+            <p class="subtitle">Scan or enter a driver's Pass ID or eTicket ID to validate barrier entry.</p>
+          </div>
+          <span class="badge badge-accent" id="gate-location-badge">Gate: Paranur NH-45</span>
+        </div>
+
+        <form id="form-verify-qr" class="mt-3">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Enter Pass ID or eTicket ID</label>
+              <input type="text" id="verify-id-input" required placeholder="e.g. PASS-501 or ETKT-901">
+            </div>
+            <div class="form-group">
+              <label>Update Booth Location</label>
+              <select id="gate-location-select" onchange="updateGateLocation()">
+                <option>Paranur NH-45</option>
+                <option>Sriperumbudur NH-48</option>
+                <option>Chengalpattu Bypass</option>
+                <option>Krishnagiri Expressway</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">🔍 Scan & Verify QR / Ticket</button>
+        </form>
+
+        <div id="verify-result-box" class="verify-box hidden mt-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ADMIN CONTROL -->
+    <section id="tab-admin-panel" class="tab-pane">
+      <div class="page-title-row">
+        <div><h2>EasyToll System Administrator</h2><p>Approve monthly toll passes, generate QR codes, and create toll plazas.</p></div>
+        <button class="btn btn-primary" onclick="openModal('modal-add-toll')">➕ Create Toll Plaza</button>
+      </div>
+
+      <h3>Pending & Active Toll Passes</h3>
+      <div class="table-card mt-2">
+        <table class="styled-table">
+          <thead><tr><th>Pass ID</th><th>Driver</th><th>Toll Plaza</th><th>Vehicle</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="admin-passes-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODALS -->
+  <div id="modal-qr-view" class="modal hidden">
+    <div class="modal-card" style="text-align:center;">
+      <button class="close-btn" onclick="closeModal('modal-qr-view')">&times;</button>
+      <h3>Digital Toll Pass QR Code</h3>
+      <div id="qr-display-body" class="mt-3"></div>
+    </div>
+  </div>
+
+  <div id="modal-apply-pass" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-apply-pass')">&times;</button>
+      <div class="modal-title"><span class="icon">🪪</span><h3>Apply for Monthly Toll Pass</h3></div>
+      <form id="form-apply-pass">
+        <div class="form-group"><label>Select Toll Plaza</label><select id="ap-toll" required></select></div>
+        <div class="form-group"><label>Vehicle Registration No</label><input type="text" id="ap-veh" required value="TN-01-AB-1234"></div>
+        <div class="form-group"><label>Vehicle Type</label>
+          <select id="ap-vtype"><option>Car / Jeep (₹850/mo)</option><option>LCV / Van (₹1,400/mo)</option></select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Submit Pass Application</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-add-toll" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-add-toll')">&times;</button>
+      <div class="modal-title"><span class="icon">🛣️</span><h3>Create Toll Plaza</h3></div>
+      <form id="form-add-toll">
+        <div class="form-group"><label>Plaza Name</label><input type="text" id="nt-name" required placeholder="e.g. Vanagaram Toll Gate"></div>
+        <div class="form-group"><label>Highway / Location</label><input type="text" id="nt-loc" required placeholder="NH-48 Chennai Bypass"></div>
+        <div class="form-group"><label>Single Journey Fee (₹)</label><input type="number" id="nt-fee" min="20" value="95" required></div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Create Toll</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-login" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-login')">&times;</button>
+      <div class="modal-title"><span class="icon">🛣️</span><h3>EasyToll Login</h3></div>
+      <form id="form-login">
+        <div class="form-group"><label>Email</label><input type="email" id="login-email" required></div>
+        <div class="form-group"><label>Password</label><input type="password" id="login-pass" required></div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-register" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-register')">&times;</button>
+      <div class="modal-title"><span class="icon">📝</span><h3>Driver Registration</h3></div>
+      <form id="form-register">
+        <div class="form-group"><label>Name</label><input type="text" id="reg-name" required></div>
+        <div class="form-group"><label>Email</label><input type="email" id="reg-email" required></div>
+        <div class="form-group"><label>Vehicle No</label><input type="text" id="reg-veh" required placeholder="TN-09-XY-4321"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="reg-pass" required minlength="6"></div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="app-footer"><p>&copy; 2026 EasyToll ExpressPass &bull; Internet Programming Lab Experiment 15</p></footer>
+  <script src="script.js"></script>
+</body>
+</html>

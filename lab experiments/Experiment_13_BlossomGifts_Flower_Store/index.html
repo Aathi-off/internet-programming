@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiment 13 - BlossomGifts Online Flowers & Gifts Store</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="demo-bar">
+    <div class="container demo-flex">
+      <span>💡 <strong>Demo Credentials:</strong> Customer: <code>gift@blossom.com / gift123</code> | Admin: <code>admin@blossom.com / admin123</code></span>
+      <div class="demo-actions">
+        <button class="chip" onclick="quickLogin('customer')">Login as Customer</button>
+        <button class="chip" onclick="quickLogin('admin')">Login as Florist Admin</button>
+        <button class="chip chip-danger" onclick="resetToSampleData()">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="app-header">
+    <div class="container header-flex">
+      <div class="brand">
+        <span class="brand-logo">💐</span>
+        <div class="brand-info">
+          <h1>BlossomGifts</h1>
+          <p>Internet Programming Lab &bull; Experiment 13</p>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-btn active" data-tab="catalog">Flowers & Gifts</button>
+        <button class="nav-btn" data-tab="cart">Cart (<span id="cart-count">0</span>)</button>
+        <button class="nav-btn user-only hidden" data-tab="my-orders">Order History</button>
+        <button class="nav-btn admin-only hidden" data-tab="admin-panel">Admin Inventory</button>
+      </nav>
+
+      <div class="auth-box">
+        <div id="auth-logged-out">
+          <button class="btn btn-outline" id="btn-open-login">Sign In</button>
+          <button class="btn btn-primary" id="btn-open-register">Register</button>
+        </div>
+        <div id="auth-logged-in" class="user-pill hidden">
+          <span class="user-avatar" id="avatar-char">G</span>
+          <div class="user-text">
+            <span class="uname" id="user-display-name">Customer</span>
+            <span class="urole" id="user-display-role">Customer</span>
+          </div>
+          <button class="btn btn-sm btn-logout" id="btn-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: CATALOG -->
+    <section id="tab-catalog" class="tab-pane active">
+      <div class="bloom-hero">
+        <div class="hero-text">
+          <span class="badge badge-accent">Same-Day Fresh Floral Delivery</span>
+          <h2>Celebrate Every Moment with Handcrafted Bouquets & Gifts</h2>
+          <p>Browse roses, orchids, luxury chocolate hampers, and personalized gift cards.</p>
+        </div>
+        <div class="search-card">
+          <div class="filter-grid">
+            <div class="form-group">
+              <label>Search Bouquets or Gifts</label>
+              <input type="text" id="search-gift" placeholder="e.g. Red Roses, Orchid, Hamper..." oninput="renderCatalog()">
+            </div>
+            <div class="form-group">
+              <label>Occasion</label>
+              <select id="filter-occasion" onchange="renderCatalog()">
+                <option value="all">All Occasions</option>
+                <option value="Birthday">Birthday</option>
+                <option value="Anniversary">Anniversary</option>
+                <option value="Congratulations">Congratulations</option>
+                <option value="Thank You">Thank You</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Availability</label>
+              <select id="filter-stock" onchange="renderCatalog()">
+                <option value="all">All Items</option>
+                <option value="in">In Stock Only</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gifts-grid" id="gifts-container"></div>
+    </section>
+
+    <!-- TAB 2: CART & CHECKOUT -->
+    <section id="tab-cart" class="tab-pane">
+      <div class="cart-layout">
+        <div class="cart-items-card">
+          <div class="card-header-bar">
+            <h3>Gift Cart (<span id="cart-items-label">0 items</span>)</h3>
+            <button class="btn btn-outline btn-sm" onclick="clearCart()">Clear</button>
+          </div>
+          <div id="cart-items-list" class="mt-3"></div>
+        </div>
+
+        <div class="cart-summary-card">
+          <h3>Delivery & Gift Card</h3>
+          <div class="price-box mt-2">
+            <div class="price-row total-row"><span>Grand Total:</span><strong id="cart-total" style="color: #e11d48; font-size: 1.4rem;">₹0</strong></div>
+          </div>
+          <form id="form-checkout" class="mt-3">
+            <div class="form-group"><label>Recipient Name</label><input type="text" id="chk-name" required></div>
+            <div class="form-group"><label>Delivery Address</label><textarea id="chk-address" rows="2" required></textarea></div>
+            <div class="form-group"><label>Personalized Card Message</label><input type="text" id="chk-msg" placeholder="Wishing you joy and blooms!"></div>
+            <div class="form-group"><label>Delivery Date</label><input type="date" id="chk-date" required></div>
+            <button type="submit" class="btn btn-primary btn-block mt-3" id="btn-checkout" disabled>Place Gift Order</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MY ORDERS -->
+    <section id="tab-my-orders" class="tab-pane">
+      <h2>My Gift Orders & Status</h2>
+      <div class="table-card mt-3">
+        <table class="styled-table">
+          <thead>
+            <tr><th>Order ID</th><th>Items</th><th>Gift Message</th><th>Delivery Date</th><th>Total</th><th>Status</th></tr>
+          </thead>
+          <tbody id="user-orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: ADMIN INVENTORY & ORDERS -->
+    <section id="tab-admin-panel" class="tab-pane">
+      <div class="page-title-row">
+        <div><h2>BlossomGifts Admin Console</h2><p>Maintain inventory, view order summaries, and manage customer info.</p></div>
+        <button class="btn btn-primary" onclick="openAddGiftModal()">➕ Add Floral Item</button>
+      </div>
+
+      <h3>Inventory</h3>
+      <div class="table-card mt-2">
+        <table class="styled-table">
+          <thead><tr><th>Item</th><th>Occasion</th><th>Price (₹)</th><th>Stock</th><th>Actions</th></tr></thead>
+          <tbody id="admin-gifts-tbody"></tbody>
+        </table>
+      </div>
+
+      <h3 class="mt-4">Order Summary</h3>
+      <div class="table-card mt-2">
+        <table class="styled-table">
+          <thead><tr><th>Order ID</th><th>Recipient</th><th>Items</th><th>Amount</th><th>Status</th><th>Update</th></tr></thead>
+          <tbody id="admin-orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: ITEM DETAIL -->
+  <div id="modal-gift-detail" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-gift-detail')">&times;</button>
+      <div id="gift-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN ADD/EDIT -->
+  <div id="modal-admin-gift" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-admin-gift')">&times;</button>
+      <div class="modal-title"><span class="icon">💐</span><h3>Manage Floral Product</h3></div>
+      <form id="form-save-gift">
+        <input type="hidden" id="edit-gift-id">
+        <div class="form-group"><label>Product Name</label><input type="text" id="ag-name" required></div>
+        <div class="form-group"><label>Emoji Icon</label><input type="text" id="ag-icon" value="💐" required></div>
+        <div class="form-group"><label>Occasion</label>
+          <select id="ag-occ"><option>Birthday</option><option>Anniversary</option><option>Congratulations</option><option>Thank You</option></select>
+        </div>
+        <div class="form-group"><label>Price (₹)</label><input type="number" id="ag-price" min="100" required></div>
+        <div class="form-group"><label>Stock Quantity</label><input type="number" id="ag-stock" min="0" value="15" required></div>
+        <div class="form-group"><label>Description</label><textarea id="ag-desc" rows="2" required></textarea></div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Save Product</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LOGIN & REGISTER -->
+  <div id="modal-login" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-login')">&times;</button>
+      <div class="modal-title"><span class="icon">🌹</span><h3>BlossomGifts Login</h3></div>
+      <form id="form-login">
+        <div class="form-group"><label>Email</label><input type="email" id="login-email" required></div>
+        <div class="form-group"><label>Password</label><input type="password" id="login-pass" required></div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-register" class="modal hidden">
+    <div class="modal-card">
+      <button class="close-btn" onclick="closeModal('modal-register')">&times;</button>
+      <div class="modal-title"><span class="icon">📝</span><h3>Register</h3></div>
+      <form id="form-register">
+        <div class="form-group"><label>Name</label><input type="text" id="reg-name" required></div>
+        <div class="form-group"><label>Email</label><input type="email" id="reg-email" required></div>
+        <div class="form-group"><label>Password</label><input type="password" id="reg-pass" required minlength="6"></div>
+        <button type="submit" class="btn btn-primary btn-block mt-3">Register</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="app-footer"><p>&copy; 2026 BlossomGifts &bull; Internet Programming Lab Experiment 13</p></footer>
+  <script src="script.js"></script>
+</body>
+</html>
